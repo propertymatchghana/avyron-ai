@@ -45,17 +45,33 @@
     }
 
     .sidebar {
-      width: 260px;
+      width: 270px;
       flex-shrink: 0;
       background: #10182b;
       border-right: 1px solid #26314b;
       padding: 20px 14px;
     }
 
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 15px;
+      color: white;
+      background: #367cf6;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #5791ff; }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .new-chat {
       width: 100%;
       padding: 13px;
-      background: #367cf6;
       text-align: left;
       margin-bottom: 25px;
     }
@@ -69,16 +85,16 @@
       letter-spacing: 1px;
     }
 
-    #chatList {
+    #chatList, #memoryList {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .chat-item {
+    .chat-item, .memory-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .chat-select {
@@ -99,13 +115,55 @@
       color: white;
     }
 
-    .delete-chat {
-      padding: 9px;
+    .delete-chat, .delete-memory {
+      padding: 8px 10px;
       background: transparent;
       color: #8292ae;
     }
 
-    .delete-chat:hover { background: #472d3b; }
+    .delete-chat:hover, .delete-memory:hover {
+      background: #472d3b;
+    }
+
+    .memory-item {
+      align-items: flex-start;
+      background: #18243a;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .memory-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: #cbd8f0;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .memory-empty {
+      color: #8292ae;
+      font-size: 12px;
+      padding: 5px 8px;
+    }
+
+    .clear-memories {
+      width: 100%;
+      margin-top: 12px;
+      background: #472d3b;
+      font-size: 12px;
+    }
+
+    .clear-memories:hover {
+      background: #66394e;
+    }
+
+    .memory-note {
+      font-size: 11px;
+      color: #8292ae;
+      line-height: 1.5;
+      margin: 12px 8px;
+    }
 
     .main-content {
       flex: 1;
@@ -209,23 +267,6 @@
 
     input:focus { border-color: #65a8ff; }
 
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 18px;
-      color: white;
-      background: #367cf6;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:hover { background: #5791ff; }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
     .notice {
       color: #8292ae;
       font-size: 12px;
@@ -262,8 +303,11 @@
         padding-bottom: 5px;
       }
 
-      .chat-item {
-        flex: 0 0 190px;
+      .chat-item { flex: 0 0 190px; }
+
+      #memoryList {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .sidebar-heading { margin: 10px 5px; }
@@ -286,13 +330,26 @@
 <div class="app-layout">
 
   <aside class="sidebar">
+
     <button type="button" class="new-chat" id="newChat">
       + New Chat
     </button>
 
     <div class="sidebar-heading">Chat History</div>
-
     <div id="chatList"></div>
+
+    <div class="sidebar-heading">Shared Memory</div>
+    <div id="memoryList"></div>
+
+    <button type="button" class="clear-memories" id="clearMemories">
+      Clear All Memories
+    </button>
+
+    <p class="memory-note">
+      Memories are stored in this browser and shared across your chats.
+      You can delete them whenever you want.
+    </p>
+
   </aside>
 
   <main class="main-content">
@@ -332,7 +389,7 @@
         </form>
 
         <p class="notice" id="saveStatus">
-          Powered by AVYRON AI • Your chats are saved in this browser
+          Powered by AVYRON AI • Your chats and memories are saved in this browser
         </p>
 
       </section>
@@ -351,6 +408,7 @@
 
   const STORAGE_KEY = "avyron_chats_v1";
   const OLD_STORAGE_KEY = "avyron_current_conversation";
+  const MEMORY_KEY = "avyron_shared_memories_v1";
 
   const form = document.getElementById("chatForm");
   const input = document.getElementById("question");
@@ -358,10 +416,13 @@
   const sendButton = document.getElementById("sendButton");
   const newChatButton = document.getElementById("newChat");
   const chatList = document.getElementById("chatList");
+  const memoryList = document.getElementById("memoryList");
+  const clearMemoriesButton = document.getElementById("clearMemories");
   const saveStatus = document.getElementById("saveStatus");
   const activeChatTitle = document.getElementById("activeChatTitle");
 
   let chats = [];
+  let memories = [];
   let activeChatId = null;
   let isSending = false;
 
@@ -373,6 +434,176 @@
   function currentChat() {
     return chats.find(chat => chat.id === activeChatId);
   }
+
+  // SHARED MEMORY
+
+  function loadMemories() {
+    try {
+      const saved = localStorage.getItem(MEMORY_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+
+      memories = Array.isArray(parsed)
+        ? parsed.filter(item =>
+            typeof item === "string" &&
+            item.trim().length > 0 &&
+            item.length <= 200
+          ).slice(0, 30)
+        : [];
+
+    } catch (error) {
+      console.error("Could not load memories:", error);
+      memories = [];
+    }
+
+    renderMemories();
+  }
+
+  function saveMemories() {
+    try {
+      localStorage.setItem(
+        MEMORY_KEY,
+        JSON.stringify(memories)
+      );
+
+      renderMemories();
+
+      saveStatus.textContent =
+        "Powered by AVYRON AI • Memories saved";
+
+    } catch (error) {
+      console.error("Could not save memories:", error);
+
+      saveStatus.textContent =
+        "Could not save memories in this browser.";
+    }
+  }
+
+  function rememberFact(text) {
+    const match = text.match(
+      /^(?:please\s+)?(?:remember(?:\s+that)?|save(?:\s+this)?)\s+(.+)$/i
+    );
+
+    if (!match) return false;
+
+    const fact = match[1]
+      .trim()
+      .replace(/[.!?]+$/, "");
+
+    if (!fact || fact.length > 200) return false;
+
+    const exists = memories.some(
+      item => item.toLowerCase() === fact.toLowerCase()
+    );
+
+    if (!exists) {
+      if (memories.length >= 30) {
+        memories.shift();
+      }
+
+      memories.push(fact);
+      saveMemories();
+    }
+
+    return true;
+  }
+
+  function forgetFact(text) {
+    const command = text.trim();
+
+    if (
+      /^(?:please\s+)?(?:forget|delete|clear)\s+(?:all|everything|all my memories|my memories)$/i.test(command) ||
+      /^(?:please\s+)?clear all memories$/i.test(command)
+    ) {
+      memories = [];
+      saveMemories();
+      return true;
+    }
+
+    const match = command.match(
+      /^(?:please\s+)?(?:forget|delete|remove)\s+(.+)$/i
+    );
+
+    if (!match) return false;
+
+    const target = match[1]
+      .toLowerCase()
+      .replace(/[.!?]/g, "")
+      .replace(/\b(my|the|that|this|about|information|memory|memories)\b/g, " ")
+      .trim();
+
+    const keywords = target
+      .split(/\s+/)
+      .filter(word => word.length > 2);
+
+    if (keywords.length === 0) return false;
+
+    const originalLength = memories.length;
+
+    memories = memories.filter(item => {
+      const savedText = item.toLowerCase();
+      return !keywords.every(word => savedText.includes(word));
+    });
+
+    if (memories.length !== originalLength) {
+      saveMemories();
+    }
+
+    return true;
+  }
+
+  function renderMemories() {
+    memoryList.innerHTML = "";
+
+    if (memories.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "memory-empty";
+      empty.textContent = "No saved memories yet.";
+      memoryList.appendChild(empty);
+      clearMemoriesButton.disabled = true;
+      return;
+    }
+
+    clearMemoriesButton.disabled = false;
+
+    memories.forEach((memory, index) => {
+      const item = document.createElement("div");
+      item.className = "memory-item";
+
+      const text = document.createElement("div");
+      text.className = "memory-text";
+      text.textContent = memory;
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "delete-memory";
+      remove.textContent = "×";
+      remove.title = "Delete this memory";
+
+      remove.addEventListener("click", () => {
+        memories.splice(index, 1);
+        saveMemories();
+      });
+
+      item.appendChild(text);
+      item.appendChild(remove);
+      memoryList.appendChild(item);
+    });
+  }
+
+  clearMemoriesButton.addEventListener("click", () => {
+    if (isSending || memories.length === 0) return;
+
+    const confirmed = confirm(
+      "Delete all saved memories? Your chat history will remain."
+    );
+
+    if (!confirmed) return;
+
+    memories = [];
+    saveMemories();
+  });
+
+  // CHAT STORAGE
 
   function createChat() {
     const chat = {
@@ -399,6 +630,7 @@
 
       saveStatus.textContent =
         "Powered by AVYRON AI • All chats saved";
+
     } catch (error) {
       console.error("Could not save chats:", error);
 
@@ -427,6 +659,7 @@
             )
           );
         }
+
       } else {
         // Migrate the previous single conversation.
         const oldSaved = localStorage.getItem(OLD_STORAGE_KEY);
@@ -450,6 +683,7 @@
             };
 
             chats.push(oldChat);
+
             localStorage.setItem(
               STORAGE_KEY,
               JSON.stringify(chats)
@@ -467,12 +701,10 @@
 
     if (chats.length > 0) {
       activeChatId = chats[0].id;
+      renderEverything();
     } else {
       createChat();
-      return;
     }
-
-    renderEverything();
   }
 
   function renderMessages() {
@@ -589,7 +821,12 @@
     createChat();
   });
 
+  // START THE APP
+
+  loadMemories();
   loadAllChats();
+
+  // SEND MESSAGES TO AVYRON
 
   form.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -603,6 +840,10 @@
     if (!chat) return;
 
     isSending = true;
+
+    // Process explicit memory instructions before sending.
+    const wasRememberCommand = rememberFact(question);
+    const wasForgetCommand = !wasRememberCommand && forgetFact(question);
 
     chat.messages.push({
       role: "user",
@@ -624,6 +865,7 @@
     input.disabled = true;
     sendButton.disabled = true;
     newChatButton.disabled = true;
+    clearMemoriesButton.disabled = true;
     sendButton.textContent = "Thinking...";
 
     const loadingMessage = addMessage(
@@ -640,7 +882,8 @@
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          messages: recentMessages
+          messages: recentMessages,
+          memory: memories
         })
       });
 
@@ -664,13 +907,14 @@
       });
 
       chat.updatedAt = Date.now();
-
       saveAllChats();
 
     } catch (error) {
       console.error("AVYRON error:", error);
 
-      chat.messages.pop();
+      if (chat.messages.length > 0) {
+        chat.messages.pop();
+      }
 
       loadingMessage.textContent =
         "Sorry, I couldn't connect to AVYRON right now. Please try again.";
@@ -683,11 +927,15 @@
       sendButton.disabled = false;
       newChatButton.disabled = false;
       sendButton.textContent = "Send";
+
+      renderMemories();
+      renderChatList();
+
       input.focus();
       messages.scrollTop = messages.scrollHeight;
-      renderChatList();
     }
   });
+
 </script>
 
 </body>
