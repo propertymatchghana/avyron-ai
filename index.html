@@ -7,6 +7,7 @@
 <title>AVYRON AI | Intelligence Without Boundaries</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#f5f7ff;min-height:100vh}header{padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #26314b;flex-wrap:wrap}.logo{font-size:25px;font-weight:bold;letter-spacing:2px}.logo span,h1 span{color:#75aaff}.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.status{color:#9caecc;font-size:13px}.account-area{display:flex;align-items:center;gap:8px}.account-label{font-size:12px;color:#b9c7df}.account-button,button{border:0;border-radius:9px;padding:10px 14px;color:white;background:#367cf6;font-weight:bold;cursor:pointer}.account-button.secondary{background:#293b5b;border:1px solid #405477}.account-button:hover,button:hover{background:#5791ff}.account-button.secondary:hover{background:#367cf6}.app-layout{display:flex;min-height:calc(100vh - 70px)}.sidebar{width:285px;flex-shrink:0;background:#10182b;border-right:1px solid #26314b;padding:18px 14px;align-self:flex-start;position:sticky;top:0;max-height:100vh;overflow-y:auto}.new-chat{width:100%;padding:13px;text-align:left;margin-bottom:15px}.sidebar-heading{color:#8292ae;font-size:12px;font-weight:bold;margin:17px 8px 10px;text-transform:uppercase;letter-spacing:1px}#chatList,#memoryList{display:flex;flex-direction:column;gap:6px}.chat-item,.memory-item{display:flex;align-items:center;gap:7px}.chat-search{width:100%;padding:11px 12px;margin:0 0 10px;border-radius:9px;border:1px solid #354563;background:#0d1528;color:white;font-size:13px}.chat-search:focus,input:focus{border-color:#65a8ff;outline:none}.chat-select{flex:1;min-width:0;padding:12px;text-align:left;background:transparent;color:#b9c7df;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-select.active{background:#243553;color:white}.delete-chat,.delete-memory,.rename-chat{padding:8px 9px;background:transparent;color:#8292ae}.delete-chat:hover,.delete-memory:hover{background:#472d3b}.rename-chat:hover{background:#243553;color:white}.chat-item .rename-chat,.chat-item .delete-chat{flex:0 0 auto}.memory-item{align-items:flex-start;background:#18243a;border-radius:8px;padding:8px}.memory-text{flex:1;min-width:0;font-size:12px;color:#cbd8f0;line-height:1.5;overflow-wrap:anywhere}.memory-empty{color:#8292ae;font-size:12px;padding:5px 8px}.clear-memories{width:100%;margin-top:10px;background:#472d3b;font-size:12px}.clear-memories:hover{background:#66394e}.memory-note{font-size:11px;color:#8292ae;line-height:1.5;margin:10px 8px 16px}.main-content{flex:1;min-width:0;padding:35px 20px;display:flex;justify-content:center}.chat-area{width:min(850px,100%)}.hero{text-align:center;margin-bottom:28px}.orb{width:65px;height:65px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(135deg,#367cf6,#9c65ef);box-shadow:0 0 45px #3979e866}h1{font-size:clamp(28px,5vw,45px);margin:0 0 12px}.intro{color:#aab7d0;line-height:1.7}.chat{background:#151e33;border:1px solid #2b3855;border-radius:18px;padding:18px}.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.chat-title{color:#cbd8f0;font-size:14px;font-weight:bold;overflow-wrap:anywhere;flex:1;min-width:0}.export-button{flex:0 0 auto;padding:8px 12px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}#messages{min-height:180px;max-height:450px;overflow-y:auto}.message{padding:13px 15px;margin:10px 0;border-radius:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}.bot{background:#202d48}.user{background:#244d86;margin-left:15%;white-space:pre-wrap}.message-content p{margin:0 0 10px}.message-content p:last-child{margin-bottom:0}.message strong{font-weight:700;color:#fff}.message h1,.message h2,.message h3{margin:14px 0 8px;color:#fff}.message h1{font-size:24px}.message h2{font-size:21px}.message h3{font-size:18px}.message ul,.message ol{padding-left:25px;margin:8px 0}.message li{margin:5px 0}.message blockquote{border-left:3px solid #65a8ff;padding-left:12px;margin:10px 0;color:#cbd8f0}.message pre{background:#0b1020;padding:14px;border-radius:9px;overflow-x:auto;margin:10px 0}.message code{background:#0b1020;padding:2px 5px;border-radius:4px;font-family:monospace}.message pre code{padding:0;background:transparent}.message a{color:#75aaff}.message hr{border:0;border-top:1px solid #354563;margin:14px 0}.message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}.copy-button{padding:7px 13px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}.regenerate-button{background:#293b5b}.input-row{display:flex;gap:10px;margin-top:15px}input{min-width:0;padding:14px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}.input-row input{flex:1}.notice{color:#8292ae;font-size:12px;text-align:center;margin-top:15px;line-height:1.5}footer{padding:18px;text-align:center;color:#8292ae;font-size:12px}.modal-backdrop{position:fixed;inset:0;background:#050914d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}.modal-backdrop.open{display:flex}.auth-modal{width:min(420px,100%);background:#151e33;border:1px solid #354563;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0008}.auth-modal h2{margin:0 0 8px}.auth-modal p{color:#aab7d0;font-size:13px;line-height:1.5}.auth-modal label{display:block;margin:14px 0 6px;color:#cbd8f0;font-size:13px}.auth-modal input{width:100%}.auth-actions{display:flex;gap:9px;margin-top:18px}.auth-actions button{flex:1}.auth-switch{background:transparent;color:#75aaff;padding:8px 0;margin-top:8px}.auth-error{color:#ff9eae!important;min-height:18px}.close-modal{float:right;background:transparent;color:#9caecc;padding:4px 8px;font-size:20px}.sync-note{font-size:11px;color:#8292ae;margin-top:10px;text-align:center}.auto-memory-control{display:flex;align-items:flex-start;gap:9px;margin:8px 5px 16px;padding:10px;background:#18243a;border:1px solid #2b3855;border-radius:9px;cursor:pointer}.auto-memory-control input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;padding:0;border:0;border-radius:3px;background:transparent;accent-color:#367cf6}.auto-memory-control span{display:flex;flex-direction:column;gap:4px}.auto-memory-control strong{font-size:12px;color:#dce8ff}.auto-memory-control small{font-size:11px;color:#9eacc5;line-height:1.45}
+.edit-memory{padding:7px 9px;background:transparent;color:#75aaff;flex:0 0 auto}.edit-memory:hover{background:#243553;color:white}
 @media(max-width:650px){header{padding:14px 4%}.logo{font-size:20px}.status{font-size:11px}.header-right{justify-content:flex-end}.app-layout{flex-direction:column}.sidebar{width:100%;position:static;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid #26314b;padding:12px}.new-chat{margin-bottom:5px}#memoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#chatList{flex-direction:row;overflow-x:auto;padding-bottom:5px}.chat-item{flex:0 0 190px}.sidebar-heading{margin:12px 5px 8px}.main-content{padding:25px 12px}.input-row{flex-direction:column}.input-row button{width:100%}.chat{padding:12px}.account-label{max-width:130px;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
@@ -82,7 +83,66 @@ function addMessage(text,type){const el=document.createElement("div");el.classNa
 function updateMessage(el,text){const content=el.querySelector(".message-content");if(content){el.dataset.copyText=text;displayMarkdown(content,text)}}
 function addRegenerateButton(el){const actions=el.querySelector(".message-actions");if(!actions||actions.querySelector(".regenerate-button"))return;const b=document.createElement("button");b.type="button";b.className="copy-button regenerate-button";b.textContent="↻ Regenerate";b.addEventListener("click",()=>regenerateLastAnswer(b));actions.appendChild(b)}
 function renderMessages(){const chat=currentChat();messages.innerHTML="";if(!chat||!chat.messages.length){addMessage("Hello! I'm AVYRON AI. Welcome! What would you like to explore today?","bot");return}chat.messages.forEach((m,i)=>{const el=addMessage(m.text,m.role==="user"?"user":"bot");if(m.role==="model"&&m.regenerable&&i===chat.messages.length-1)addRegenerateButton(el)});messages.scrollTop=messages.scrollHeight}
-function renderMemories(){memoryList.innerHTML="";if(!memories.length){const empty=document.createElement("div");empty.className="memory-empty";empty.textContent="No saved memories yet.";memoryList.appendChild(empty);clearMemoriesButton.disabled=true;return}clearMemoriesButton.disabled=false;memories.forEach((memory,index)=>{const item=document.createElement("div");item.className="memory-item";const text=document.createElement("div");text.className="memory-text";text.textContent=memory;const remove=document.createElement("button");remove.type="button";remove.className="delete-memory";remove.textContent="×";remove.title="Delete this memory";remove.addEventListener("click",()=>{memories.splice(index,1);saveMemories()});item.append(text,remove);memoryList.appendChild(item)})}
+function renderMemories(){
+  memoryList.innerHTML="";
+  if(!memories.length){
+    const empty=document.createElement("div");
+    empty.className="memory-empty";
+    empty.textContent="No saved memories yet.";
+    memoryList.appendChild(empty);
+    clearMemoriesButton.disabled=true;
+    return;
+  }
+  clearMemoriesButton.disabled=false;
+  memories.forEach((memory,index)=>{
+    const item=document.createElement("div");
+    item.className="memory-item";
+    const text=document.createElement("div");
+    text.className="memory-text";
+    text.textContent=memory;
+
+    const edit=document.createElement("button");
+    edit.type="button";
+    edit.className="edit-memory";
+    edit.textContent="✎";
+    edit.title="Edit this memory";
+    edit.setAttribute("aria-label","Edit this memory");
+    edit.addEventListener("click",()=>{
+      const updated=prompt("Edit this memory:",memories[index]);
+      if(updated===null)return;
+      const cleaned=updated.trim();
+      if(!cleaned){
+        alert("A memory cannot be empty.");
+        return;
+      }
+      if(cleaned.length>200){
+        alert("Keep memories to 200 characters or fewer.");
+        return;
+      }
+      if(memories.some((existing,i)=>i!==index&&existing.toLowerCase()===cleaned.toLowerCase())){
+        alert("That memory already exists.");
+        return;
+      }
+      memories[index]=cleaned;
+      saveMemories();
+      setStatus("✓ Memory updated and saved. Syncing to your account if signed in…");
+    });
+
+    const remove=document.createElement("button");
+    remove.type="button";
+    remove.className="delete-memory";
+    remove.textContent="×";
+    remove.title="Delete this memory";
+    remove.setAttribute("aria-label","Delete this memory");
+    remove.addEventListener("click",()=>{
+      if(!confirm("Delete this saved memory?"))return;
+      memories.splice(index,1);
+      saveMemories();
+    });
+    item.append(text,edit,remove);
+    memoryList.appendChild(item);
+  });
+}
 function loadMemories(){try{const parsed=JSON.parse(localStorage.getItem(MEMORY_KEY)||"[]");memories=Array.isArray(parsed)?parsed.filter(x=>typeof x==="string"&&x.trim()&&x.length<=200).slice(0,30):[]}catch(_){memories=[]}renderMemories()}
 function saveMemories(){try{localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));renderMemories();setStatus(currentUser?"Memories saved on this device. Syncing to your account…":"Shared memories saved in this browser");if(currentUser&&!isMergingCloud)queueMemorySync();return true}catch(e){setStatus("Could not save memories in this browser.");return false}}
 async function extractAutomaticMemories(userMessage,assistantAnswer){
