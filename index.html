@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Meet AVYRON AI. Ask questions, analyse documents, explore ideas and discover new possibilities.">
+<meta name="description" content="Meet AVYRON AI. Ask questions, analyse documents, research the web, explore ideas and discover new possibilities.">
 <title>AVYRON AI | Intelligence Without Boundaries</title>
 <style>
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ h1{font-size:clamp(28px,5vw,45px);margin:0 0 12px}
 .message pre{background:#0b1020;padding:14px;border-radius:9px;overflow-x:auto;margin:10px 0}
 .message code{background:#0b1020;padding:2px 5px;border-radius:4px;font-family:monospace}
 .message pre code{padding:0;background:transparent}
-.message a{color:#75aaff}
+.message a{color:#75aaff;overflow-wrap:anywhere}
 .message hr{border:0;border-top:1px solid #354563;margin:14px 0}
 .message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
 .copy-button{padding:7px 13px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}
@@ -124,6 +124,20 @@ footer{padding:18px;text-align:center;color:#8292ae;font-size:12px}
 .document-actions button:hover{background:#367cf6}
 .document-actions button:disabled{opacity:.5;cursor:not-allowed}
 .document-limit{font-size:11px;color:#8292ae;line-height:1.5;margin-top:10px}
+
+/* LIVE WEB RESEARCH */
+.research-panel{margin:14px 0 18px;padding:15px;background:#101a30;border:1px solid #354563;border-radius:13px}
+.research-heading{font-size:14px;font-weight:bold;color:#dce8ff;margin-bottom:7px}
+.research-description{font-size:12px;color:#9eacc5;line-height:1.6;margin:0 0 12px}
+.research-question-row{display:flex;gap:9px}
+.research-question-row input{flex:1;width:100%;font-size:14px}
+#researchButton{background:#8055d9;white-space:nowrap}
+#researchButton:hover{background:#996ff0}
+.research-status{font-size:12px;color:#9eacc5;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+.research-status.ready{color:#86d9b0}
+.research-status.error{color:#ff9eae}
+.research-limit{font-size:11px;color:#8292ae;line-height:1.5;margin-top:10px}
+
 @media(max-width:650px){
 header{padding:14px 4%}
 .logo{font-size:20px}
@@ -137,11 +151,11 @@ header{padding:14px 4%}
 .chat-item{flex:0 0 190px}
 .sidebar-heading{margin:12px 5px 8px}
 .main-content{padding:25px 12px}
-.input-row,.document-question-row{flex-direction:column}
-.input-row button,.document-question-row button{width:100%}
+.input-row,.document-question-row,.research-question-row{flex-direction:column}
+.input-row button,.document-question-row button,.research-question-row button{width:100%}
 .chat{padding:12px}
 .account-label{max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.document-panel{padding:12px}
+.document-panel,.research-panel{padding:12px}
 }
 </style>
 </head>
@@ -204,6 +218,18 @@ header{padding:14px 4%}
 <button type="button" id="explainDocument" disabled>Explain Document</button>
 </div>
 <div class="document-limit">PDF limit: 10 MB and 60,000 extracted characters. Text-based PDFs only for now; scanned PDFs and image-only pages require OCR, which is not yet supported.</div>
+</section>
+
+<!-- LIVE WEB RESEARCH -->
+<section class="research-panel">
+<div class="research-heading">🌐 Live Web Research</div>
+<p class="research-description">Ask AVYRON about current events, recent developments, technology, business, education and other topics. AVYRON will search the web and provide source links.</p>
+<div class="research-question-row">
+<input id="researchQuestion" type="text" maxlength="4000" placeholder="What would you like AVYRON to research?" autocomplete="off">
+<button type="button" id="researchButton">🔎 Research</button>
+</div>
+<p class="research-status" id="researchStatus" aria-live="polite">Sign in to use Live Web Research.</p>
+<div class="research-limit">Research availability depends on your Gemini API plan, billing and Google Search grounding allowance.</div>
 </section>
 
 <div id="messages" aria-live="polite"></div>
@@ -325,6 +351,8 @@ generateImageButton.textContent="Creating image...";
 input.disabled=true;
 sendButton.disabled=true;
 newChatButton.disabled=true;
+updateResearchControls();
+updateDocumentControls();
 
 const loading=addMessage("🎨 AVYRON is creating your image. This may take a little while...","bot");
 
@@ -359,6 +387,8 @@ generateImageButton.disabled=false;
 generateImageButton.textContent="🎨 Generate Image";
 input.disabled=false;sendButton.disabled=false;newChatButton.disabled=false;
 clearMemoriesButton.disabled=memories.length===0;
+updateDocumentControls();
+updateResearchControls();
 input.focus();messages.scrollTop=messages.scrollHeight;
 }
 }
@@ -479,6 +509,7 @@ if(!chat)return;
 
 isSending=true;
 updateDocumentControls();
+updateResearchControls();
 input.disabled=true;
 sendButton.disabled=true;
 generateImageButton.disabled=true;
@@ -528,9 +559,205 @@ generateImageButton.disabled=false;
 newChatButton.disabled=false;
 clearMemoriesButton.disabled=memories.length===0;
 updateDocumentControls();
+updateResearchControls();
 renderMemories();
 renderChatList();
 messages.scrollTop=messages.scrollHeight;
+}
+}
+
+/* LIVE WEB RESEARCH */
+function setResearchStatus(message,type=""){
+const status=$("researchStatus");
+status.textContent=message;
+status.className="research-status"+(type?" "+type:"");
+}
+
+function updateResearchControls(){
+const ready=!!authToken&&!!currentUser&&!isSending;
+$("researchQuestion").disabled=!ready;
+$("researchButton").disabled=!ready;
+}
+
+function escapeMarkdownTitle(value){
+return String(value||"Research source")
+.replace(/\\/g,"\\\\")
+.replace(/\[/g,"\\[")
+.replace(/\]/g,"\\]")
+.replace(/\*/g,"\\*")
+.replace(/_/g,"\\_")
+.replace(/`/g,"\\`");
+}
+
+async function runWebResearch(){
+if(!authToken||!currentUser){
+setResearchStatus("Please sign in before using Live Web Research.","error");
+openAuth("login");
+return;
+}
+
+if(isSending)return;
+
+const question=$("researchQuestion").value.trim();
+
+if(!question){
+setResearchStatus("Enter a question you want AVYRON to research.","error");
+$("researchQuestion").focus();
+return;
+}
+
+const chat=currentChat();
+
+if(!chat){
+setResearchStatus("Please start a new chat and try again.","error");
+return;
+}
+
+isSending=true;
+updateResearchControls();
+updateDocumentControls();
+
+input.disabled=true;
+sendButton.disabled=true;
+generateImageButton.disabled=true;
+newChatButton.disabled=true;
+clearMemoriesButton.disabled=true;
+
+const researchButton=$("researchButton");
+researchButton.textContent="Researching...";
+setResearchStatus("AVYRON is searching the web and checking available sources. Please wait…");
+
+chat.messages.push({
+role:"user",
+text:"🌐 Live Web Research: "+question
+});
+
+if(chat.title==="New Chat"){
+chat.title=question.length>30?question.slice(0,30)+"...":question;
+}
+
+chat.updatedAt=Date.now();
+saveAllChats();
+renderEverything();
+
+const loading=addMessage(
+"🌐 AVYRON is researching your question using live web search…",
+"bot"
+);
+
+$("researchQuestion").value="";
+
+try{
+const data=await apiRequest(
+"web_research",
+{question},
+true
+);
+
+if(!data.answer){
+throw new Error("AVYRON returned an empty research answer.");
+}
+
+if(!Array.isArray(data.sources)||data.sources.length===0){
+throw new Error("No verifiable source links were returned.");
+}
+
+const validSources=data.sources.filter(source=>{
+if(!source||typeof source.url!=="string")return false;
+try{
+const url=new URL(source.url);
+return url.protocol==="https:"||url.protocol==="http:";
+}catch(_){
+return false;
+}
+});
+
+if(!validSources.length){
+throw new Error("No valid source links were returned.");
+}
+
+const sourceMarkdown=validSources.map(source=>{
+const title=escapeMarkdownTitle(source.title);
+return "- ["+title+"]("+source.url+")";
+}).join("\n");
+
+const completeAnswer=
+data.answer.trim()+
+"\n\n### Sources\n"+
+sourceMarkdown;
+
+updateMessage(loading,completeAnswer);
+
+chat.messages.push({
+role:"model",
+text:completeAnswer,
+regenerable:false
+});
+
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+
+setResearchStatus(
+"✓ Research completed. "+validSources.length+" source link(s) returned.",
+"ready"
+);
+
+setStatus("✓ Live Web Research completed successfully.");
+
+}catch(error){
+console.error("Live Web Research error:",error);
+
+const message=
+"I couldn't complete Live Web Research. "+
+(error.message||"Please try again.");
+
+updateMessage(loading,message);
+
+chat.messages.push({
+role:"model",
+text:message,
+regenerable:false
+});
+
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+
+setResearchStatus(message,"error");
+setStatus("Live Web Research failed.");
+
+if(/unauthorized|expired|session/i.test(error.message)){
+authToken="";
+currentUser=null;
+localStorage.removeItem(AUTH_KEY);
+renderAccount();
+
+setResearchStatus(
+"Your session expired. Please sign in again.",
+"error"
+);
+}
+}finally{
+isSending=false;
+
+input.disabled=false;
+sendButton.disabled=false;
+generateImageButton.disabled=false;
+newChatButton.disabled=false;
+clearMemoriesButton.disabled=memories.length===0;
+
+researchButton.disabled=false;
+researchButton.textContent="🔎 Research";
+
+updateDocumentControls();
+updateResearchControls();
+
+renderMemories();
+renderChatList();
+
+messages.scrollTop=messages.scrollHeight;
+input.focus();
 }
 }
 
@@ -763,6 +990,8 @@ const last=chat.messages[chat.messages.length-1];if(last.role!=="model"||!last.r
 const el=messages.lastElementChild;if(!el||!el.classList.contains("bot"))return;
 const old=last.text;isSending=true;button.disabled=true;button.textContent="Regenerating...";
 input.disabled=sendButton.disabled=newChatButton.disabled=true;
+updateDocumentControls();
+updateResearchControls();
 const copy=el.querySelector(".copy-button");if(copy)copy.disabled=true;
 updateMessage(el,"AVYRON is thinking of another answer...");
 try{
@@ -772,7 +1001,7 @@ last.text=data.answer;last.regenerable=true;chat.updatedAt=Date.now();updateMess
 }catch(e){updateMessage(el,old);setStatus("Regeneration failed. Previous answer kept. "+e.message);button.textContent="↻ Regenerate"}
 finally{
 isSending=false;button.disabled=false;input.disabled=sendButton.disabled=newChatButton.disabled=false;
-if(copy)copy.disabled=false;renderMemories();renderChatList();updateDocumentControls();input.focus();
+if(copy)copy.disabled=false;renderMemories();renderChatList();updateDocumentControls();updateResearchControls();input.focus();
 }
 }
 
@@ -819,7 +1048,7 @@ memories=Array.from(new Map([...remoteMem,...localMemories].map(x=>[x.toLowerCas
 localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));renderEverything();
 isMergingCloud=false;for(const chat of chats)queueChatSync(chat);queueMemorySync();setStatus("✓ Your account data has been synced");
 }catch(e){console.error("Cloud merge error",e);setStatus("Signed in, but cloud sync could not finish: "+e.message+". Your browser data is still saved.")}
-finally{isMergingCloud=false;renderAccount();updateDocumentControls()}
+finally{isMergingCloud=false;renderAccount();updateDocumentControls();updateResearchControls()}
 }
 
 function renderAccount(){
@@ -831,6 +1060,7 @@ accountLabel.textContent="Guest mode";accountButton.hidden=false;accountButton.t
 $("memoryNote").textContent="Guest memories are saved in this browser. Sign in to sync memories across devices.";
 }
 updateDocumentControls();
+updateResearchControls();
 }
 
 function openAuth(mode="login"){
@@ -860,6 +1090,7 @@ async function logout(){
 if(!confirm("Log out of AVYRON AI? Your local chats will remain in this browser."))return;
 try{if(authToken)await apiRequest("logout",{},true)}catch(e){console.warn("Logout request failed",e)}
 authToken="";currentUser=null;localStorage.removeItem(AUTH_KEY);clearActiveDocument();renderAccount();
+setResearchStatus("Please sign in to use Live Web Research.");
 setStatus("You are now using AVYRON as a guest. Your browser chats remain saved.");
 }
 
@@ -891,6 +1122,15 @@ if(event.key==="Enter"){event.preventDefault();analyzeDocument($("documentQuesti
 $("summarizeDocument").addEventListener("click",()=>analyzeDocument("Please provide a clear, well-organised summary of this document. Cover its main purpose, important sections, major findings and conclusions. Do not invent information."));
 $("keyPointsDocument").addEventListener("click",()=>analyzeDocument("Identify and list the most important key points, facts, findings, dates, figures and conclusions in this document. Organise them clearly."));
 $("explainDocument").addEventListener("click",()=>analyzeDocument("Explain this document in simple, clear English. Describe its purpose, important sections and any difficult terms."));
+
+/* LIVE WEB RESEARCH EVENTS */
+$("researchButton").addEventListener("click",runWebResearch);
+$("researchQuestion").addEventListener("keydown",event=>{
+if(event.key==="Enter"){
+event.preventDefault();
+runWebResearch();
+}
+});
 
 clearMemoriesButton.addEventListener("click",()=>{
 if(isSending||!memories.length)return;
@@ -931,6 +1171,7 @@ chat.updatedAt=Date.now();saveAllChats();renderEverything();input.value="";
 input.disabled=sendButton.disabled=newChatButton.disabled=clearMemoriesButton.disabled=true;
 generateImageButton.disabled=true;sendButton.textContent="Thinking…";
 updateDocumentControls();
+updateResearchControls();
 const loading=addMessage("AVYRON is thinking…","bot");
 
 try{
@@ -951,7 +1192,7 @@ console.error("AVYRON error",error);updateMessage(loading,"Sorry, I couldn't com
 }finally{
 isSending=false;input.disabled=sendButton.disabled=newChatButton.disabled=false;
 generateImageButton.disabled=false;clearMemoriesButton.disabled=memories.length===0;
-sendButton.textContent="Send";renderMemories();renderChatList();updateDocumentControls();input.focus();messages.scrollTop=messages.scrollHeight;
+sendButton.textContent="Send";renderMemories();renderChatList();updateDocumentControls();updateResearchControls();input.focus();messages.scrollTop=messages.scrollHeight;
 }
 });
 
@@ -962,6 +1203,7 @@ loadAllChats();
 renderAccount();
 restoreSession();
 clearActiveDocument();
+setResearchStatus("Sign in to use Live Web Research.");
 </script>
 </body>
 </html>
