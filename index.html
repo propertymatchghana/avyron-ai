@@ -47,8 +47,8 @@
     .message{padding:13px 15px;margin:10px 0;border-radius:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
     .bot{background:#202d48}
     .user{background:#244d86;margin-left:15%;white-space:pre-wrap}
-    .message p{margin:0 0 10px}
-    .message p:last-child{margin-bottom:0}
+    .message-content p{margin:0 0 10px}
+    .message-content p:last-child{margin-bottom:0}
     .message strong{font-weight:700;color:#fff}
     .message em{font-style:italic}
     .message h1,.message h2,.message h3{margin:14px 0 8px;color:#fff}
@@ -63,6 +63,11 @@
     .message pre code{padding:0;background:transparent}
     .message a{color:#75aaff}
     .message hr{border:0;border-top:1px solid #354563;margin:14px 0}
+
+    .message-actions{display:flex;justify-content:flex-end;margin-top:10px}
+    .copy-button{padding:6px 11px;background:#293b5b;color:#cbd8f0;font-size:12px;font-weight:normal;border:1px solid #405477}
+    .copy-button:hover{background:#367cf6;color:white}
+
     .input-row{display:flex;gap:10px;margin-top:15px}
     input{flex:1;min-width:0;padding:15px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}
     input:focus{border-color:#65a8ff}
@@ -162,7 +167,6 @@
 
 <footer>© 2026 AVYRON AI. Built with ambition.</footer>
 
-<!-- Markdown renderer and HTML sanitizer -->
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
@@ -190,7 +194,8 @@
   let activeChatId = null;
   let isSending = false;
 
-  // Convert Markdown into safe, formatted HTML.
+  // MARKDOWN SYSTEM
+
   function displayMarkdown(element, text) {
     if (
       typeof marked === "undefined" ||
@@ -206,6 +211,59 @@
     });
 
     element.innerHTML = DOMPurify.sanitize(html);
+  }
+
+  // UPDATE A MESSAGE WITHOUT REMOVING ITS COPY BUTTON
+
+  function updateMessage(messageElement, text) {
+    const content = messageElement.querySelector(".message-content");
+
+    if (!content) return;
+
+    messageElement.dataset.copyText = text;
+    displayMarkdown(content, text);
+  }
+
+  // COPY SYSTEM
+
+  async function copyMessage(messageElement, button) {
+    const text = messageElement.dataset.copyText || "";
+
+    if (!text) return;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+
+      } else {
+        const temporary = document.createElement("textarea");
+
+        temporary.value = text;
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+
+        document.body.appendChild(temporary);
+        temporary.select();
+
+        const successful = document.execCommand("copy");
+
+        temporary.remove();
+
+        if (!successful) {
+          throw new Error("Copy failed");
+        }
+      }
+
+      button.textContent = "Copied! ✓";
+
+    } catch (error) {
+      console.error("Copy error:", error);
+      button.textContent = "Copy failed";
+    }
+
+    setTimeout(() => {
+      button.textContent = "Copy";
+    }, 1800);
   }
 
   function createId() {
@@ -533,12 +591,31 @@
 
     el.className = "message " + type;
 
-    // Only AI responses are interpreted as Markdown.
-    // User messages remain plain text.
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    el.appendChild(content);
+
     if (type === "bot") {
-      displayMarkdown(el, text);
+      updateMessage(el, text);
+
+      const actions = document.createElement("div");
+      actions.className = "message-actions";
+
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "copy-button";
+      copyButton.textContent = "Copy";
+
+      copyButton.addEventListener("click", () => {
+        copyMessage(el, copyButton);
+      });
+
+      actions.appendChild(copyButton);
+      el.appendChild(actions);
+
     } else {
-      el.textContent = text;
+      content.textContent = text;
     }
 
     messages.appendChild(el);
@@ -720,7 +797,7 @@
       }
 
       if (answer !== null) {
-        displayMarkdown(loading, answer);
+        updateMessage(loading, answer);
 
         chat.messages.push({
           role: "model",
@@ -768,8 +845,7 @@
           );
         }
 
-        // Display the AI response with Markdown formatting.
-        displayMarkdown(loading, data.answer);
+        updateMessage(loading, data.answer);
 
         chat.messages.push({
           role: "model",
@@ -789,7 +865,7 @@
         error.message +
         ")";
 
-      displayMarkdown(loading, errorMessage);
+      updateMessage(loading, errorMessage);
 
     } finally {
       isSending = false;
