@@ -64,8 +64,19 @@
     .message a{color:#75aaff}
     .message hr{border:0;border-top:1px solid #354563;margin:14px 0}
 
-    .message-actions{display:flex;justify-content:flex-end;margin-top:10px}
-    .copy-button{padding:6px 11px;background:#293b5b;color:#cbd8f0;font-size:12px;font-weight:normal;border:1px solid #405477}
+    /* COPY BUTTON */
+    .message-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .copy-button{
+      display:inline-block;
+      padding:7px 13px;
+      background:#293b5b;
+      color:#d6e4ff;
+      border:1px solid #405477;
+      border-radius:7px;
+      font-size:12px;
+      font-weight:normal;
+      cursor:pointer;
+    }
     .copy-button:hover{background:#367cf6;color:white}
 
     .input-row{display:flex;gap:10px;margin-top:15px}
@@ -102,7 +113,6 @@
 <div class="app-layout">
 
   <aside class="sidebar">
-
     <button type="button" class="new-chat" id="newChat">+ New Chat</button>
 
     <div class="sidebar-heading">Shared Memory</div>
@@ -117,11 +127,9 @@
 
     <div class="sidebar-heading">Chat History</div>
     <div id="chatList"></div>
-
   </aside>
 
   <main class="main-content">
-
     <div class="chat-area">
 
       <div class="hero">
@@ -134,7 +142,6 @@
       </div>
 
       <section class="chat">
-
         <div class="chat-top">
           <div class="chat-title" id="activeChatTitle">Your conversation</div>
         </div>
@@ -156,13 +163,10 @@
         <p class="notice" id="saveStatus">
           Powered by AVYRON AI • Your chats and memories are saved in this browser
         </p>
-
       </section>
 
     </div>
-
   </main>
-
 </div>
 
 <footer>© 2026 AVYRON AI. Built with ambition.</footer>
@@ -171,7 +175,6 @@
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
 <script>
-
   const WORKER_URL = "https://ancient-mud-6f67avyron-ai-backend.crushroad145.workers.dev";
 
   const STORAGE_KEY = "avyron_chats_v1";
@@ -194,7 +197,7 @@
   let activeChatId = null;
   let isSending = false;
 
-  // MARKDOWN SYSTEM
+  // MARKDOWN DISPLAY
 
   function displayMarkdown(element, text) {
     if (
@@ -213,57 +216,35 @@
     element.innerHTML = DOMPurify.sanitize(html);
   }
 
-  // UPDATE A MESSAGE WITHOUT REMOVING ITS COPY BUTTON
+  // COPY ANSWER
 
-  function updateMessage(messageElement, text) {
-    const content = messageElement.querySelector(".message-content");
-
-    if (!content) return;
-
-    messageElement.dataset.copyText = text;
-    displayMarkdown(content, text);
-  }
-
-  // COPY SYSTEM
-
-  async function copyMessage(messageElement, button) {
-    const text = messageElement.dataset.copyText || "";
-
-    if (!text) return;
-
+  async function copyMessage(text, button) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(text);
-
       } else {
         const temporary = document.createElement("textarea");
-
         temporary.value = text;
         temporary.style.position = "fixed";
         temporary.style.opacity = "0";
-
         document.body.appendChild(temporary);
         temporary.select();
 
         const successful = document.execCommand("copy");
-
         temporary.remove();
 
-        if (!successful) {
-          throw new Error("Copy failed");
-        }
+        if (!successful) throw new Error("Copy failed");
       }
 
-      button.textContent = "Copied! ✓";
-
+      button.textContent = "✓ Copied!";
     } catch (error) {
       console.error("Copy error:", error);
       button.textContent = "Copy failed";
     }
 
     setTimeout(() => {
-      button.textContent = "Copy";
-    }, 1800);
+      button.textContent = "📋 Copy";
+    }, 2000);
   }
 
   function createId() {
@@ -306,13 +287,9 @@
         "Powered by AVYRON AI • Shared memories saved";
 
       return true;
-
     } catch (e) {
       console.error("Memory saving error:", e);
-
-      saveStatus.textContent =
-        "Could not save memories in this browser.";
-
+      saveStatus.textContent = "Could not save memories in this browser.";
       return false;
     }
   }
@@ -334,7 +311,6 @@
 
     if (!alreadySaved) {
       if (memories.length >= 30) memories.shift();
-
       memories.push(fact);
       saveMemories();
     }
@@ -350,7 +326,6 @@
     ) {
       memories = [];
       saveMemories();
-
       return "I've cleared all saved memories.";
     }
 
@@ -438,13 +413,10 @@
 
     if (!memories.length) {
       const empty = document.createElement("div");
-
       empty.className = "memory-empty";
       empty.textContent = "No saved memories yet.";
-
       memoryList.appendChild(empty);
       clearMemoriesButton.disabled = true;
-
       return;
     }
 
@@ -477,9 +449,7 @@
   clearMemoriesButton.addEventListener("click", () => {
     if (isSending || !memories.length) return;
 
-    if (
-      confirm("Delete all saved memories? Your chat history will remain.")
-    ) {
+    if (confirm("Delete all saved memories? Your chat history will remain.")) {
       memories = [];
       saveMemories();
     }
@@ -500,22 +470,16 @@
 
     saveAllChats();
     renderEverything();
-
     input.focus();
   }
 
   function saveAllChats() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
-
-      saveStatus.textContent =
-        "Powered by AVYRON AI • All chats saved";
-
+      saveStatus.textContent = "Powered by AVYRON AI • All chats saved";
     } catch (e) {
       console.error("Chat saving error:", e);
-
-      saveStatus.textContent =
-        "Storage unavailable. Your chats may not be saved.";
+      saveStatus.textContent = "Storage unavailable. Your chats may not be saved.";
     }
   }
 
@@ -539,7 +503,6 @@
             )
           );
         }
-
       } else {
         const oldSaved = localStorage.getItem(OLD_STORAGE_KEY);
 
@@ -561,16 +524,11 @@
               updatedAt: Date.now()
             });
 
-            localStorage.setItem(
-              STORAGE_KEY,
-              JSON.stringify(chats)
-            );
-
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
             localStorage.removeItem(OLD_STORAGE_KEY);
           }
         }
       }
-
     } catch (e) {
       console.error("Chat loading error:", e);
       chats = [];
@@ -584,20 +542,20 @@
     }
   }
 
-  // DISPLAY MESSAGES
+  // DISPLAY MESSAGES WITH COPY BUTTON
 
   function addMessage(text, type) {
     const el = document.createElement("div");
-
     el.className = "message " + type;
 
     const content = document.createElement("div");
     content.className = "message-content";
 
-    el.appendChild(content);
-
     if (type === "bot") {
-      updateMessage(el, text);
+      displayMarkdown(content, text);
+
+      // Keep the original answer available for copying.
+      el.dataset.copyText = text;
 
       const actions = document.createElement("div");
       actions.className = "message-actions";
@@ -605,17 +563,18 @@
       const copyButton = document.createElement("button");
       copyButton.type = "button";
       copyButton.className = "copy-button";
-      copyButton.textContent = "Copy";
+      copyButton.textContent = "📋 Copy";
 
       copyButton.addEventListener("click", () => {
-        copyMessage(el, copyButton);
+        copyMessage(el.dataset.copyText || "", copyButton);
       });
 
       actions.appendChild(copyButton);
-      el.appendChild(actions);
+      el.append(content, actions);
 
     } else {
       content.textContent = text;
+      el.appendChild(content);
     }
 
     messages.appendChild(el);
@@ -624,9 +583,19 @@
     return el;
   }
 
+  // UPDATE THE ANSWER WITHOUT REMOVING ITS COPY BUTTON
+
+  function updateMessage(messageElement, text) {
+    const content = messageElement.querySelector(".message-content");
+
+    if (!content) return;
+
+    messageElement.dataset.copyText = text;
+    displayMarkdown(content, text);
+  }
+
   function renderMessages() {
     const chat = currentChat();
-
     messages.innerHTML = "";
 
     if (!chat || !chat.messages.length) {
@@ -634,15 +603,11 @@
         "Hello! I'm AVYRON AI. Welcome! What would you like to explore today?",
         "bot"
       );
-
       return;
     }
 
     chat.messages.forEach(m => {
-      addMessage(
-        m.text,
-        m.role === "user" ? "user" : "bot"
-      );
+      addMessage(m.text, m.role === "user" ? "user" : "bot");
     });
 
     messages.scrollTop = messages.scrollHeight;
@@ -656,25 +621,20 @@
       item.className = "chat-item";
 
       const select = document.createElement("button");
-
       select.type = "button";
-
       select.className =
-        "chat-select" +
-        (chat.id === activeChatId ? " active" : "");
+        "chat-select" + (chat.id === activeChatId ? " active" : "");
 
       select.textContent = "💬 " + chat.title;
       select.title = chat.title;
 
       select.addEventListener("click", () => {
         if (isSending || chat.id === activeChatId) return;
-
         activeChatId = chat.id;
         renderEverything();
       });
 
       const del = document.createElement("button");
-
       del.type = "button";
       del.className = "delete-chat";
       del.textContent = "×";
@@ -692,8 +652,7 @@
   function renderEverything() {
     const chat = currentChat();
 
-    activeChatTitle.textContent =
-      chat ? chat.title : "Your conversation";
+    activeChatTitle.textContent = chat ? chat.title : "Your conversation";
 
     renderChatList();
     renderMessages();
@@ -742,7 +701,6 @@
     if (!question || isSending) return;
 
     const chat = currentChat();
-
     if (!chat) return;
 
     isSending = true;
@@ -771,10 +729,7 @@
 
     sendButton.textContent = "Thinking...";
 
-    const loading = addMessage(
-      "AVYRON is thinking...",
-      "bot"
-    );
+    const loading = addMessage("AVYRON is thinking...", "bot");
 
     try {
       const remembered = rememberFact(question);
@@ -805,17 +760,14 @@
         });
 
         chat.updatedAt = Date.now();
-
         saveAllChats();
 
       } else {
         const response = await fetch(WORKER_URL, {
           method: "POST",
-
           headers: {
             "Content-Type": "application/json"
           },
-
           body: JSON.stringify({
             messages: chat.messages.slice(-20),
             memory: memories
@@ -826,23 +778,16 @@
 
         try {
           data = await response.json();
-
         } catch (_) {
-          throw new Error(
-            "The AI service returned an unreadable response."
-          );
+          throw new Error("The AI service returned an unreadable response.");
         }
 
         if (!response.ok) {
-          throw new Error(
-            data.error || "The AI service returned an error."
-          );
+          throw new Error(data.error || "The AI service returned an error.");
         }
 
         if (!data.answer) {
-          throw new Error(
-            "AVYRON returned an empty response."
-          );
+          throw new Error("AVYRON returned an empty response.");
         }
 
         updateMessage(loading, data.answer);
@@ -853,7 +798,6 @@
         });
 
         chat.updatedAt = Date.now();
-
         saveAllChats();
       }
 
@@ -862,8 +806,7 @@
 
       const errorMessage =
         "Sorry, I couldn't complete that request. Please try again. (" +
-        error.message +
-        ")";
+        error.message + ")";
 
       updateMessage(loading, errorMessage);
 
@@ -880,7 +823,6 @@
       renderChatList();
 
       input.focus();
-
       messages.scrollTop = messages.scrollHeight;
     }
   });
