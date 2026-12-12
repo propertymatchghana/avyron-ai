@@ -64,8 +64,7 @@
     .message a{color:#75aaff}
     .message hr{border:0;border-top:1px solid #354563;margin:14px 0}
 
-    /* COPY BUTTON */
-    .message-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
     .copy-button{
       display:inline-block;
       padding:7px 13px;
@@ -78,6 +77,7 @@
       cursor:pointer;
     }
     .copy-button:hover{background:#367cf6;color:white}
+    .regenerate-button{background:#293b5b}
 
     .input-row{display:flex;gap:10px;margin-top:15px}
     input{flex:1;min-width:0;padding:15px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}
@@ -554,7 +554,6 @@
     if (type === "bot") {
       displayMarkdown(content, text);
 
-      // Keep the original answer available for copying.
       el.dataset.copyText = text;
 
       const actions = document.createElement("div");
@@ -583,7 +582,7 @@
     return el;
   }
 
-  // UPDATE THE ANSWER WITHOUT REMOVING ITS COPY BUTTON
+  // UPDATE ANSWER WITHOUT REMOVING ITS BUTTONS
 
   function updateMessage(messageElement, text) {
     const content = messageElement.querySelector(".message-content");
@@ -592,6 +591,125 @@
 
     messageElement.dataset.copyText = text;
     displayMarkdown(content, text);
+  }
+
+  // ADD REGENERATE BUTTON
+
+  function addRegenerateButton(messageElement) {
+    const actions = messageElement.querySelector(".message-actions");
+
+    if (!actions || actions.querySelector(".regenerate-button")) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-button regenerate-button";
+    button.textContent = "↻ Regenerate";
+
+    button.addEventListener("click", () => {
+      regenerateLastAnswer(button);
+    });
+
+    actions.appendChild(button);
+  }
+
+  // REGENERATE THE LATEST AI ANSWER
+
+  async function regenerateLastAnswer(button) {
+    const chat = currentChat();
+
+    if (isSending || !chat || chat.messages.length < 2) return;
+
+    const lastMessage = chat.messages[chat.messages.length - 1];
+
+    if (lastMessage.role !== "model" || !lastMessage.regenerable) return;
+
+    const answerElement = messages.lastElementChild;
+
+    if (!answerElement || !answerElement.classList.contains("bot")) return;
+
+    const oldAnswer = lastMessage.text;
+
+    isSending = true;
+    button.disabled = true;
+    button.textContent = "Regenerating...";
+
+    input.disabled = true;
+    sendButton.disabled = true;
+    newChatButton.disabled = true;
+    clearMemoriesButton.disabled = true;
+
+    const copyButton = answerElement.querySelector(".copy-button");
+
+    if (copyButton) copyButton.disabled = true;
+
+    updateMessage(answerElement, "AVYRON is thinking of another answer...");
+
+    try {
+      const previousMessages = chat.messages.slice(0, -1);
+
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: previousMessages.slice(-20),
+          memory: memories
+        })
+      });
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch (_) {
+        throw new Error("The AI service returned an unreadable response.");
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || "The AI service returned an error.");
+      }
+
+      if (!data.answer) {
+        throw new Error("AVYRON returned an empty response.");
+      }
+
+      lastMessage.text = data.answer;
+      lastMessage.regenerable = true;
+
+      updateMessage(answerElement, data.answer);
+
+      chat.updatedAt = Date.now();
+      saveAllChats();
+
+      button.textContent = "↻ Regenerate";
+
+    } catch (error) {
+      console.error("Regeneration error:", error);
+
+      updateMessage(answerElement, oldAnswer);
+
+      saveStatus.textContent =
+        "Regeneration failed. Your previous answer has been kept.";
+
+      button.textContent = "↻ Regenerate";
+
+    } finally {
+      isSending = false;
+
+      button.disabled = false;
+      input.disabled = false;
+      sendButton.disabled = false;
+      newChatButton.disabled = false;
+
+      if (copyButton) copyButton.disabled = false;
+
+      renderMemories();
+      renderChatList();
+
+      input.focus();
+      messages.scrollTop = messages.scrollHeight;
+    }
   }
 
   function renderMessages() {
@@ -606,8 +724,19 @@
       return;
     }
 
-    chat.messages.forEach(m => {
-      addMessage(m.text, m.role === "user" ? "user" : "bot");
+    chat.messages.forEach((m, index) => {
+      const element = addMessage(
+        m.text,
+        m.role === "user" ? "user" : "bot"
+      );
+
+      if (
+        m.role === "model" &&
+        m.regenerable &&
+        index === chat.messages.length - 1
+      ) {
+        addRegenerateButton(element);
+      }
     });
 
     messages.scrollTop = messages.scrollHeight;
@@ -794,8 +923,11 @@
 
         chat.messages.push({
           role: "model",
-          text: data.answer
+          text: data.answer,
+          regenerable: true
         });
+
+        addRegenerateButton(loading);
 
         chat.updatedAt = Date.now();
         saveAllChats();
