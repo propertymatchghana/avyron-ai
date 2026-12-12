@@ -208,13 +208,7 @@
         </button>
       </div>
 
-      <div id="messages" aria-live="polite">
-        <div class="message bot">
-          Hello! I'm AVYRON AI. Welcome back.
-          I can follow our conversation and understand your follow-up questions.
-          What would you like to explore today?
-        </div>
-      </div>
+      <div id="messages" aria-live="polite"></div>
 
       <form class="input-row" id="chatForm">
         <input
@@ -228,8 +222,8 @@
         <button type="submit" id="sendButton">Send</button>
       </form>
 
-      <p class="notice">
-        Powered by AVYRON AI • Conversation memory enabled
+      <p class="notice" id="saveStatus">
+        Powered by AVYRON AI • Your chats are saved in this browser
       </p>
 
     </section>
@@ -243,11 +237,14 @@
     const WORKER_URL =
       "https://ancient-mud-6f67avyron-ai-backend.crushroad145.workers.dev";
 
+    const STORAGE_KEY = "avyron_current_conversation";
+
     const form = document.getElementById("chatForm");
     const input = document.getElementById("question");
     const messages = document.getElementById("messages");
     const sendButton = document.getElementById("sendButton");
     const newChatButton = document.getElementById("newChat");
+    const saveStatus = document.getElementById("saveStatus");
 
     let conversation = [];
     let isSending = false;
@@ -263,22 +260,99 @@
       return message;
     }
 
+    function saveConversation() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(conversation)
+        );
+
+        saveStatus.textContent =
+          "Powered by AVYRON AI • Conversation saved";
+      } catch (error) {
+        console.error("Could not save conversation:", error);
+
+        saveStatus.textContent =
+          "Browser storage is unavailable. Your chat may not be saved.";
+      }
+    }
+
+    function loadConversation() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const parsed = JSON.parse(saved);
+
+          if (
+            Array.isArray(parsed) &&
+            parsed.length <= 100 &&
+            parsed.every(item =>
+              item &&
+              ["user", "model"].includes(item.role) &&
+              typeof item.text === "string"
+            )
+          ) {
+            conversation = parsed;
+          }
+        }
+      } catch (error) {
+        console.error("Could not load conversation:", error);
+        conversation = [];
+      }
+
+      renderConversation();
+    }
+
+    function renderConversation() {
+      messages.innerHTML = "";
+
+      if (conversation.length === 0) {
+        addMessage(
+          "Hello! I'm AVYRON AI. Welcome! What would you like to explore today?",
+          "bot"
+        );
+        return;
+      }
+
+      conversation.forEach(item => {
+        addMessage(
+          item.text,
+          item.role === "user" ? "user" : "bot"
+        );
+      });
+
+      messages.scrollTop = messages.scrollHeight;
+    }
+
     function resetChat() {
       if (isSending) return;
 
+      const confirmed = confirm(
+        "Start a new chat? Your currently saved conversation will be cleared."
+      );
+
+      if (!confirmed) return;
+
       conversation = [];
 
-      messages.innerHTML = "";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (error) {
+        console.error("Could not clear saved conversation:", error);
+      }
 
-      addMessage(
-        "Hello! I'm AVYRON AI. What would you like to explore today?",
-        "bot"
-      );
+      renderConversation();
+
+      saveStatus.textContent =
+        "Powered by AVYRON AI • New conversation started";
 
       input.focus();
     }
 
     newChatButton.addEventListener("click", resetChat);
+
+    loadConversation();
 
     form.addEventListener("submit", async function(event) {
       event.preventDefault();
@@ -296,6 +370,8 @@
         text: question
       });
 
+      saveConversation();
+
       input.value = "";
       input.disabled = true;
       sendButton.disabled = true;
@@ -308,7 +384,6 @@
       );
 
       try {
-        // Send the latest 20 messages to the AI.
         const recentMessages = conversation.slice(-20);
 
         const response = await fetch(WORKER_URL, {
@@ -340,14 +415,17 @@
           text: data.answer
         });
 
+        saveConversation();
+
       } catch (error) {
         console.error("AVYRON error:", error);
 
-        // Remove the failed question from conversation history.
         conversation.pop();
 
         loadingMessage.textContent =
           "Sorry, I couldn't connect to AVYRON right now. Please try again.";
+
+        saveConversation();
 
       } finally {
         isSending = false;
