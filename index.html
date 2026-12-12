@@ -8,9 +8,7 @@
   <title>AVYRON AI | Intelligence Without Boundaries</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -36,9 +34,7 @@
       letter-spacing: 2px;
     }
 
-    .logo span {
-      color: #65a8ff;
-    }
+    .logo span { color: #65a8ff; }
 
     .status {
       color: #9caecc;
@@ -66,9 +62,7 @@
       margin: 0 0 14px;
     }
 
-    h1 span {
-      color: #75aaff;
-    }
+    h1 span { color: #75aaff; }
 
     .intro {
       color: #aab7d0;
@@ -84,9 +78,23 @@
       text-align: left;
     }
 
+    .chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-title {
+      color: #cbd8f0;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
     #messages {
-      min-height: 100px;
-      max-height: 400px;
+      min-height: 120px;
+      max-height: 420px;
       overflow-y: auto;
     }
 
@@ -99,9 +107,7 @@
       overflow-wrap: anywhere;
     }
 
-    .bot {
-      background: #202d48;
-    }
+    .bot { background: #202d48; }
 
     .user {
       background: #244d86;
@@ -126,27 +132,29 @@
       font-size: 15px;
     }
 
-    input:focus {
-      border-color: #65a8ff;
-    }
+    input:focus { border-color: #65a8ff; }
 
     button {
       border: 0;
       border-radius: 10px;
-      padding: 0 22px;
+      padding: 12px 20px;
       color: white;
       background: #367cf6;
       font-weight: bold;
       cursor: pointer;
     }
 
-    button:hover {
-      background: #5791ff;
-    }
+    button:hover { background: #5791ff; }
 
     button:disabled {
       opacity: 0.6;
       cursor: not-allowed;
+    }
+
+    .new-chat {
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #293957;
     }
 
     .notice {
@@ -164,29 +172,12 @@
     }
 
     @media (max-width: 520px) {
-      header {
-        padding: 18px 5%;
-      }
-
-      .logo {
-        font-size: 20px;
-      }
-
-      .status {
-        font-size: 11px;
-      }
-
-      main {
-        padding: 40px 0;
-      }
-
-      .input-row {
-        flex-direction: column;
-      }
-
-      button {
-        padding: 14px;
-      }
+      header { padding: 18px 5%; }
+      .logo { font-size: 20px; }
+      .status { font-size: 11px; }
+      main { padding: 40px 0; }
+      .input-row { flex-direction: column; }
+      .input-row button { width: 100%; }
     }
   </style>
 </head>
@@ -210,9 +201,17 @@
 
     <section class="chat">
 
+      <div class="chat-top">
+        <div class="chat-title">Your conversation</div>
+        <button type="button" class="new-chat" id="newChat">
+          + New Chat
+        </button>
+      </div>
+
       <div id="messages" aria-live="polite">
         <div class="message bot">
-          Hello! I'm AVYRON AI. Welcome to our first version.
+          Hello! I'm AVYRON AI. Welcome back.
+          I can follow our conversation and understand your follow-up questions.
           What would you like to explore today?
         </div>
       </div>
@@ -226,12 +225,11 @@
           maxlength="4000"
           required
         >
-
         <button type="submit" id="sendButton">Send</button>
       </form>
 
       <p class="notice">
-        Powered by AVYRON AI • Early preview
+        Powered by AVYRON AI • Conversation memory enabled
       </p>
 
     </section>
@@ -249,10 +247,13 @@
     const input = document.getElementById("question");
     const messages = document.getElementById("messages");
     const sendButton = document.getElementById("sendButton");
+    const newChatButton = document.getElementById("newChat");
+
+    let conversation = [];
+    let isSending = false;
 
     function addMessage(text, type) {
       const message = document.createElement("div");
-
       message.className = "message " + type;
       message.textContent = text;
 
@@ -262,18 +263,43 @@
       return message;
     }
 
+    function resetChat() {
+      if (isSending) return;
+
+      conversation = [];
+
+      messages.innerHTML = "";
+
+      addMessage(
+        "Hello! I'm AVYRON AI. What would you like to explore today?",
+        "bot"
+      );
+
+      input.focus();
+    }
+
+    newChatButton.addEventListener("click", resetChat);
+
     form.addEventListener("submit", async function(event) {
       event.preventDefault();
 
       const question = input.value.trim();
 
-      if (!question) return;
+      if (!question || isSending) return;
+
+      isSending = true;
 
       addMessage(question, "user");
+
+      conversation.push({
+        role: "user",
+        text: question
+      });
 
       input.value = "";
       input.disabled = true;
       sendButton.disabled = true;
+      newChatButton.disabled = true;
       sendButton.textContent = "Thinking...";
 
       const loadingMessage = addMessage(
@@ -282,13 +308,16 @@
       );
 
       try {
+        // Send the latest 20 messages to the AI.
+        const recentMessages = conversation.slice(-20);
+
         const response = await fetch(WORKER_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            message: question
+            messages: recentMessages
           })
         });
 
@@ -300,17 +329,31 @@
           );
         }
 
-        loadingMessage.textContent =
-          data.answer || "I couldn't generate a response. Please try again.";
+        if (!data.answer) {
+          throw new Error("AVYRON returned an empty response.");
+        }
+
+        loadingMessage.textContent = data.answer;
+
+        conversation.push({
+          role: "model",
+          text: data.answer
+        });
 
       } catch (error) {
-        console.error("AVYRON connection error:", error);
+        console.error("AVYRON error:", error);
+
+        // Remove the failed question from conversation history.
+        conversation.pop();
 
         loadingMessage.textContent =
           "Sorry, I couldn't connect to AVYRON right now. Please try again.";
+
       } finally {
+        isSending = false;
         input.disabled = false;
         sendButton.disabled = false;
+        newChatButton.disabled = false;
         sendButton.textContent = "Send";
         input.focus();
         messages.scrollTop = messages.scrollHeight;
