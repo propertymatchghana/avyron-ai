@@ -47,7 +47,9 @@
     .intro{color:#aab7d0;line-height:1.7}
     .chat{background:#151e33;border:1px solid #2b3855;border-radius:18px;padding:18px}
     .chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-    .chat-title{color:#cbd8f0;font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+    .chat-title{color:#cbd8f0;font-size:14px;font-weight:bold;overflow-wrap:anywhere;flex:1;min-width:0}
+    .export-button{flex:0 0 auto;padding:8px 12px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}
+    .export-button:hover{background:#367cf6;color:white}
     #messages{min-height:180px;max-height:450px;overflow-y:auto}
     .message{padding:13px 15px;margin:10px 0;border-radius:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
     .bot{background:#202d48}
@@ -68,22 +70,10 @@
     .message pre code{padding:0;background:transparent}
     .message a{color:#75aaff}
     .message hr{border:0;border-top:1px solid #354563;margin:14px 0}
-
     .message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
-    .copy-button{
-      display:inline-block;
-      padding:7px 13px;
-      background:#293b5b;
-      color:#d6e4ff;
-      border:1px solid #405477;
-      border-radius:7px;
-      font-size:12px;
-      font-weight:normal;
-      cursor:pointer;
-    }
+    .copy-button{display:inline-block;padding:7px 13px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal;cursor:pointer}
     .copy-button:hover{background:#367cf6;color:white}
     .regenerate-button{background:#293b5b}
-
     .input-row{display:flex;gap:10px;margin-top:15px}
     input{flex:1;min-width:0;padding:15px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}
     input:focus{border-color:#65a8ff}
@@ -152,6 +142,7 @@
       <section class="chat">
         <div class="chat-top">
           <div class="chat-title" id="activeChatTitle">Your conversation</div>
+          <button type="button" class="export-button" id="exportChat">⬇ Export Chat</button>
         </div>
 
         <div id="messages" aria-live="polite"></div>
@@ -200,6 +191,7 @@
   const clearMemoriesButton = document.getElementById("clearMemories");
   const saveStatus = document.getElementById("saveStatus");
   const activeChatTitle = document.getElementById("activeChatTitle");
+  const exportChatButton = document.getElementById("exportChat");
 
   let chats = [];
   let memories = [];
@@ -263,6 +255,73 @@
   function currentChat() {
     return chats.find(chat => chat.id === activeChatId);
   }
+
+  // EXPORT THE CURRENT CONVERSATION AS A TEXT FILE
+
+  function exportCurrentChat() {
+    const chat = currentChat();
+
+    if (!chat) {
+      alert("There is no conversation to export.");
+      return;
+    }
+
+    const exportedAt = new Date().toLocaleString();
+    const updatedAt = new Date(chat.updatedAt || Date.now()).toLocaleString();
+
+    const lines = [
+      "AVYRON AI - " + chat.title,
+      "Exported: " + exportedAt,
+      "Last updated: " + updatedAt,
+      "",
+      "========================================",
+      ""
+    ];
+
+    if (!chat.messages.length) {
+      lines.push("No messages in this conversation yet.");
+    } else {
+      chat.messages.forEach(message => {
+        const speaker = message.role === "user" ? "YOU" : "AVYRON AI";
+
+        lines.push(
+          speaker + ":",
+          message.text,
+          "",
+          "----------------------------------------",
+          ""
+        );
+      });
+    }
+
+    const fileContent = lines.join("\n");
+    const blob = new Blob([fileContent], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const fileUrl = URL.createObjectURL(blob);
+    const downloadLink = document.createElement("a");
+
+    const safeTitle = chat.title
+      .replace(/[^a-z0-9 _-]/gi, "")
+      .trim()
+      .replace(/\s+/g, "-")
+      .slice(0, 50) || "AVYRON-chat";
+
+    downloadLink.href = fileUrl;
+    downloadLink.download = safeTitle + ".txt";
+
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+
+    setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+
+    saveStatus.textContent =
+      "Powered by AVYRON AI • Chat exported successfully";
+  }
+
+  exportChatButton.addEventListener("click", exportCurrentChat);
 
   // MEMORY SYSTEM
 
