@@ -4,9 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Meet AVYRON AI. Ask questions, explore ideas and discover new possibilities.">
   <title>AVYRON AI | Intelligence Without Boundaries</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -16,6 +21,7 @@
       display: flex;
       flex-direction: column;
     }
+
     header {
       padding: 20px 7%;
       display: flex;
@@ -23,15 +29,29 @@
       align-items: center;
       border-bottom: 1px solid #26314b;
     }
-    .logo { font-size: 25px; font-weight: bold; letter-spacing: 2px; }
-    .logo span { color: #65a8ff; }
-    .status { color: #9caecc; font-size: 13px; }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .logo span {
+      color: #65a8ff;
+    }
+
+    .status {
+      color: #9caecc;
+      font-size: 13px;
+    }
+
     main {
       width: min(850px, 92%);
       margin: auto;
       padding: 55px 0;
       text-align: center;
     }
+
     .orb {
       width: 76px;
       height: 76px;
@@ -40,9 +60,21 @@
       background: linear-gradient(135deg, #367cf6, #9c65ef);
       box-shadow: 0 0 45px #3979e866;
     }
-    h1 { font-size: clamp(32px, 7vw, 52px); margin: 0 0 14px; }
-    h1 span { color: #75aaff; }
-    .intro { color: #aab7d0; line-height: 1.7; }
+
+    h1 {
+      font-size: clamp(32px, 7vw, 52px);
+      margin: 0 0 14px;
+    }
+
+    h1 span {
+      color: #75aaff;
+    }
+
+    .intro {
+      color: #aab7d0;
+      line-height: 1.7;
+    }
+
     .chat {
       margin-top: 38px;
       background: #151e33;
@@ -51,17 +83,37 @@
       padding: 18px;
       text-align: left;
     }
-    #messages { min-height: 100px; max-height: 330px; overflow-y: auto; }
+
+    #messages {
+      min-height: 100px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
     .message {
       padding: 13px 15px;
       margin: 10px 0;
       border-radius: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
-    .bot { background: #202d48; }
-    .user { background: #244d86; margin-left: 15%; }
-    .input-row { display: flex; gap: 10px; margin-top: 15px; }
+
+    .bot {
+      background: #202d48;
+    }
+
+    .user {
+      background: #244d86;
+      margin-left: 15%;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
     input {
       flex: 1;
       min-width: 0;
@@ -71,7 +123,13 @@
       background: #0d1528;
       color: white;
       outline: none;
+      font-size: 15px;
     }
+
+    input:focus {
+      border-color: #65a8ff;
+    }
+
     button {
       border: 0;
       border-radius: 10px;
@@ -81,12 +139,60 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button:hover { background: #5791ff; }
-    .notice { color: #8292ae; font-size: 12px; text-align: center; margin-top: 15px; }
-    footer { padding: 22px; text-align: center; color: #8292ae; font-size: 12px; }
+
+    button:hover {
+      background: #5791ff;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .notice {
+      color: #8292ae;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    footer {
+      padding: 22px;
+      text-align: center;
+      color: #8292ae;
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 18px 5%;
+      }
+
+      .logo {
+        font-size: 20px;
+      }
+
+      .status {
+        font-size: 11px;
+      }
+
+      main {
+        padding: 40px 0;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      button {
+        padding: 14px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
   <header>
     <div class="logo">AVYRON<span> AI</span></div>
     <div class="status">● Your AI journey starts here</div>
@@ -94,54 +200,123 @@
 
   <main>
     <div class="orb"></div>
+
     <h1>Meet <span>AVYRON AI</span></h1>
+
     <p class="intro">
       Intelligence Without Boundaries.<br>
       Ask questions, explore ideas and discover new possibilities.
     </p>
 
     <section class="chat">
-      <div id="messages">
+
+      <div id="messages" aria-live="polite">
         <div class="message bot">
           Hello! I'm AVYRON AI. Welcome to our first version.
           What would you like to explore today?
         </div>
       </div>
+
       <form class="input-row" id="chatForm">
-        <input id="question" placeholder="Ask AVYRON anything..." autocomplete="off" required>
-        <button type="submit">Send</button>
+        <input
+          id="question"
+          type="text"
+          placeholder="Ask AVYRON anything..."
+          autocomplete="off"
+          maxlength="4000"
+          required
+        >
+
+        <button type="submit" id="sendButton">Send</button>
       </form>
-      <p class="notice">Early preview — AI responses are not connected yet.</p>
+
+      <p class="notice">
+        Powered by AVYRON AI • Early preview
+      </p>
+
     </section>
   </main>
 
-  <footer>© 2026 AVYRON AI. Built with ambition.</footer>
+  <footer>
+    © 2026 AVYRON AI. Built with ambition.
+  </footer>
 
   <script>
+    const WORKER_URL =
+      "https://ancient-mud-6f67avyron-ai-backend.crushroad145.workers.dev";
+
     const form = document.getElementById("chatForm");
     const input = document.getElementById("question");
     const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("sendButton");
 
-    form.addEventListener("submit", function(event) {
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+
+      message.className = "message " + type;
+      message.textContent = text;
+
+      messages.appendChild(message);
+      messages.scrollTop = messages.scrollHeight;
+
+      return message;
+    }
+
+    form.addEventListener("submit", async function(event) {
       event.preventDefault();
+
       const question = input.value.trim();
+
       if (!question) return;
 
-      const userMessage = document.createElement("div");
-      userMessage.className = "message user";
-      userMessage.textContent = question;
-      messages.appendChild(userMessage);
-
-      const reply = document.createElement("div");
-      reply.className = "message bot";
-      reply.textContent =
-        "Thanks for trying AVYRON AI! Our conversational AI engine is still under development. Soon, I'll be able to answer your questions.";
-      messages.appendChild(reply);
+      addMessage(question, "user");
 
       input.value = "";
-      messages.scrollTop = messages.scrollHeight;
+      input.disabled = true;
+      sendButton.disabled = true;
+      sendButton.textContent = "Thinking...";
+
+      const loadingMessage = addMessage(
+        "AVYRON is thinking...",
+        "bot"
+      );
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: question
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "The AI service returned an error."
+          );
+        }
+
+        loadingMessage.textContent =
+          data.answer || "I couldn't generate a response. Please try again.";
+
+      } catch (error) {
+        console.error("AVYRON connection error:", error);
+
+        loadingMessage.textContent =
+          "Sorry, I couldn't connect to AVYRON right now. Please try again.";
+      } finally {
+        input.disabled = false;
+        sendButton.disabled = false;
+        sendButton.textContent = "Send";
+        input.focus();
+        messages.scrollTop = messages.scrollHeight;
+      }
     });
   </script>
+
 </body>
 </html>
-
