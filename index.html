@@ -16,12 +16,10 @@
       background: #0b1020;
       color: #f5f7ff;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
 
     header {
-      padding: 20px 7%;
+      padding: 18px 5%;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -41,25 +39,103 @@
       font-size: 13px;
     }
 
-    main {
-      width: min(850px, 92%);
-      margin: auto;
-      padding: 55px 0;
+    .app-layout {
+      display: flex;
+      min-height: calc(100vh - 70px);
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: #10182b;
+      border-right: 1px solid #26314b;
+      padding: 20px 14px;
+    }
+
+    .new-chat {
+      width: 100%;
+      padding: 13px;
+      background: #367cf6;
+      text-align: left;
+      margin-bottom: 25px;
+    }
+
+    .sidebar-heading {
+      color: #8292ae;
+      font-size: 12px;
+      font-weight: bold;
+      margin: 15px 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #chatList {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-select {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      text-align: left;
+      background: transparent;
+      color: #b9c7df;
+      font-weight: normal;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat-select.active {
+      background: #243553;
+      color: white;
+    }
+
+    .delete-chat {
+      padding: 9px;
+      background: transparent;
+      color: #8292ae;
+    }
+
+    .delete-chat:hover { background: #472d3b; }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 35px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .chat-area {
+      width: min(850px, 100%);
+    }
+
+    .hero {
       text-align: center;
+      margin-bottom: 28px;
     }
 
     .orb {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 24px;
+      width: 65px;
+      height: 65px;
+      margin: 0 auto 18px;
       border-radius: 50%;
       background: linear-gradient(135deg, #367cf6, #9c65ef);
       box-shadow: 0 0 45px #3979e866;
     }
 
     h1 {
-      font-size: clamp(32px, 7vw, 52px);
-      margin: 0 0 14px;
+      font-size: clamp(28px, 5vw, 45px);
+      margin: 0 0 12px;
     }
 
     h1 span { color: #75aaff; }
@@ -70,12 +146,10 @@
     }
 
     .chat {
-      margin-top: 38px;
       background: #151e33;
       border: 1px solid #2b3855;
       border-radius: 18px;
       padding: 18px;
-      text-align: left;
     }
 
     .chat-top {
@@ -90,11 +164,12 @@
       color: #cbd8f0;
       font-size: 14px;
       font-weight: bold;
+      overflow-wrap: anywhere;
     }
 
     #messages {
-      min-height: 120px;
-      max-height: 420px;
+      min-height: 180px;
+      max-height: 450px;
       overflow-y: auto;
     }
 
@@ -137,7 +212,7 @@
     button {
       border: 0;
       border-radius: 10px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       color: white;
       background: #367cf6;
       font-weight: bold;
@@ -151,12 +226,6 @@
       cursor: not-allowed;
     }
 
-    .new-chat {
-      padding: 8px 12px;
-      font-size: 12px;
-      background: #293957;
-    }
-
     .notice {
       color: #8292ae;
       font-size: 12px;
@@ -165,17 +234,42 @@
     }
 
     footer {
-      padding: 22px;
+      padding: 18px;
       text-align: center;
       color: #8292ae;
       font-size: 12px;
     }
 
-    @media (max-width: 520px) {
-      header { padding: 18px 5%; }
+    @media (max-width: 650px) {
+      header { padding: 16px 4%; }
       .logo { font-size: 20px; }
       .status { font-size: 11px; }
-      main { padding: 40px 0; }
+
+      .app-layout { flex-direction: column; }
+
+      .sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid #26314b;
+        padding: 12px;
+      }
+
+      .new-chat { margin-bottom: 8px; }
+
+      #chatList {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 5px;
+      }
+
+      .chat-item {
+        flex: 0 0 190px;
+      }
+
+      .sidebar-heading { margin: 10px 5px; }
+
+      .main-content { padding: 25px 12px; }
+
       .input-row { flex-direction: column; }
       .input-row button { width: 100%; }
     }
@@ -184,260 +278,417 @@
 
 <body>
 
-  <header>
-    <div class="logo">AVYRON<span> AI</span></div>
-    <div class="status">● Your AI journey starts here</div>
-  </header>
+<header>
+  <div class="logo">AVYRON<span> AI</span></div>
+  <div class="status">● Your AI journey starts here</div>
+</header>
 
-  <main>
-    <div class="orb"></div>
+<div class="app-layout">
 
-    <h1>Meet <span>AVYRON AI</span></h1>
+  <aside class="sidebar">
+    <button type="button" class="new-chat" id="newChat">
+      + New Chat
+    </button>
 
-    <p class="intro">
-      Intelligence Without Boundaries.<br>
-      Ask questions, explore ideas and discover new possibilities.
-    </p>
+    <div class="sidebar-heading">Chat History</div>
 
-    <section class="chat">
+    <div id="chatList"></div>
+  </aside>
 
-      <div class="chat-top">
-        <div class="chat-title">Your conversation</div>
-        <button type="button" class="new-chat" id="newChat">
-          + New Chat
-        </button>
+  <main class="main-content">
+    <div class="chat-area">
+
+      <div class="hero">
+        <div class="orb"></div>
+
+        <h1>Meet <span>AVYRON AI</span></h1>
+
+        <p class="intro">
+          Intelligence Without Boundaries.<br>
+          Ask questions, explore ideas and discover new possibilities.
+        </p>
       </div>
 
-      <div id="messages" aria-live="polite"></div>
+      <section class="chat">
 
-      <form class="input-row" id="chatForm">
-        <input
-          id="question"
-          type="text"
-          placeholder="Ask AVYRON anything..."
-          autocomplete="off"
-          maxlength="4000"
-          required
-        >
-        <button type="submit" id="sendButton">Send</button>
-      </form>
+        <div class="chat-top">
+          <div class="chat-title" id="activeChatTitle">
+            Your conversation
+          </div>
+        </div>
 
-      <p class="notice" id="saveStatus">
-        Powered by AVYRON AI • Your chats are saved in this browser
-      </p>
+        <div id="messages" aria-live="polite"></div>
 
-    </section>
+        <form class="input-row" id="chatForm">
+          <input
+            id="question"
+            type="text"
+            placeholder="Ask AVYRON anything..."
+            autocomplete="off"
+            maxlength="4000"
+            required
+          >
+          <button type="submit" id="sendButton">Send</button>
+        </form>
+
+        <p class="notice" id="saveStatus">
+          Powered by AVYRON AI • Your chats are saved in this browser
+        </p>
+
+      </section>
+    </div>
   </main>
 
-  <footer>
-    © 2026 AVYRON AI. Built with ambition.
-  </footer>
+</div>
 
-  <script>
-    const WORKER_URL =
-      "https://ancient-mud-6f67avyron-ai-backend.crushroad145.workers.dev";
+<footer>
+  © 2026 AVYRON AI. Built with ambition.
+</footer>
 
-    const STORAGE_KEY = "avyron_current_conversation";
+<script>
+  const WORKER_URL =
+    "https://ancient-mud-6f67avyron-ai-backend.crushroad145.workers.dev";
 
-    const form = document.getElementById("chatForm");
-    const input = document.getElementById("question");
-    const messages = document.getElementById("messages");
-    const sendButton = document.getElementById("sendButton");
-    const newChatButton = document.getElementById("newChat");
-    const saveStatus = document.getElementById("saveStatus");
+  const STORAGE_KEY = "avyron_chats_v1";
+  const OLD_STORAGE_KEY = "avyron_current_conversation";
 
-    let conversation = [];
-    let isSending = false;
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("question");
+  const messages = document.getElementById("messages");
+  const sendButton = document.getElementById("sendButton");
+  const newChatButton = document.getElementById("newChat");
+  const chatList = document.getElementById("chatList");
+  const saveStatus = document.getElementById("saveStatus");
+  const activeChatTitle = document.getElementById("activeChatTitle");
 
-    function addMessage(text, type) {
-      const message = document.createElement("div");
-      message.className = "message " + type;
-      message.textContent = text;
+  let chats = [];
+  let activeChatId = null;
+  let isSending = false;
 
-      messages.appendChild(message);
-      messages.scrollTop = messages.scrollHeight;
+  function createId() {
+    return Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 8);
+  }
 
-      return message;
+  function currentChat() {
+    return chats.find(chat => chat.id === activeChatId);
+  }
+
+  function createChat() {
+    const chat = {
+      id: createId(),
+      title: "New Chat",
+      messages: [],
+      updatedAt: Date.now()
+    };
+
+    chats.unshift(chat);
+    activeChatId = chat.id;
+
+    saveAllChats();
+    renderEverything();
+    input.focus();
+  }
+
+  function saveAllChats() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(chats)
+      );
+
+      saveStatus.textContent =
+        "Powered by AVYRON AI • All chats saved";
+    } catch (error) {
+      console.error("Could not save chats:", error);
+
+      saveStatus.textContent =
+        "Storage unavailable. Your chats may not be saved.";
     }
+  }
 
-    function saveConversation() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(conversation)
-        );
+  function loadAllChats() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
 
-        saveStatus.textContent =
-          "Powered by AVYRON AI • Conversation saved";
-      } catch (error) {
-        console.error("Could not save conversation:", error);
+      if (saved) {
+        const parsed = JSON.parse(saved);
 
-        saveStatus.textContent =
-          "Browser storage is unavailable. Your chat may not be saved.";
-      }
-    }
+        if (Array.isArray(parsed)) {
+          chats = parsed.filter(chat =>
+            chat &&
+            typeof chat.id === "string" &&
+            typeof chat.title === "string" &&
+            Array.isArray(chat.messages) &&
+            chat.messages.every(item =>
+              item &&
+              ["user", "model"].includes(item.role) &&
+              typeof item.text === "string"
+            )
+          );
+        }
+      } else {
+        // Migrate the previous single conversation.
+        const oldSaved = localStorage.getItem(OLD_STORAGE_KEY);
 
-    function loadConversation() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (saved) {
-          const parsed = JSON.parse(saved);
+        if (oldSaved) {
+          const oldMessages = JSON.parse(oldSaved);
 
           if (
-            Array.isArray(parsed) &&
-            parsed.length <= 100 &&
-            parsed.every(item =>
+            Array.isArray(oldMessages) &&
+            oldMessages.every(item =>
               item &&
               ["user", "model"].includes(item.role) &&
               typeof item.text === "string"
             )
           ) {
-            conversation = parsed;
+            const oldChat = {
+              id: createId(),
+              title: "Previous Conversation",
+              messages: oldMessages,
+              updatedAt: Date.now()
+            };
+
+            chats.push(oldChat);
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify(chats)
+            );
+
+            localStorage.removeItem(OLD_STORAGE_KEY);
           }
         }
-      } catch (error) {
-        console.error("Could not load conversation:", error);
-        conversation = [];
       }
 
-      renderConversation();
+    } catch (error) {
+      console.error("Could not load chats:", error);
+      chats = [];
     }
 
-    function renderConversation() {
-      messages.innerHTML = "";
-
-      if (conversation.length === 0) {
-        addMessage(
-          "Hello! I'm AVYRON AI. Welcome! What would you like to explore today?",
-          "bot"
-        );
-        return;
-      }
-
-      conversation.forEach(item => {
-        addMessage(
-          item.text,
-          item.role === "user" ? "user" : "bot"
-        );
-      });
-
-      messages.scrollTop = messages.scrollHeight;
+    if (chats.length > 0) {
+      activeChatId = chats[0].id;
+    } else {
+      createChat();
+      return;
     }
 
-    function resetChat() {
-      if (isSending) return;
+    renderEverything();
+  }
 
-      const confirmed = confirm(
-        "Start a new chat? Your currently saved conversation will be cleared."
-      );
+  function renderMessages() {
+    const chat = currentChat();
 
-      if (!confirmed) return;
+    messages.innerHTML = "";
 
-      conversation = [];
-
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (error) {
-        console.error("Could not clear saved conversation:", error);
-      }
-
-      renderConversation();
-
-      saveStatus.textContent =
-        "Powered by AVYRON AI • New conversation started";
-
-      input.focus();
-    }
-
-    newChatButton.addEventListener("click", resetChat);
-
-    loadConversation();
-
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      const question = input.value.trim();
-
-      if (!question || isSending) return;
-
-      isSending = true;
-
-      addMessage(question, "user");
-
-      conversation.push({
-        role: "user",
-        text: question
-      });
-
-      saveConversation();
-
-      input.value = "";
-      input.disabled = true;
-      sendButton.disabled = true;
-      newChatButton.disabled = true;
-      sendButton.textContent = "Thinking...";
-
-      const loadingMessage = addMessage(
-        "AVYRON is thinking...",
+    if (!chat || chat.messages.length === 0) {
+      addMessage(
+        "Hello! I'm AVYRON AI. Welcome! What would you like to explore today?",
         "bot"
       );
+      return;
+    }
 
-      try {
-        const recentMessages = conversation.slice(-20);
-
-        const response = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            messages: recentMessages
-          })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.error || "The AI service returned an error."
-          );
-        }
-
-        if (!data.answer) {
-          throw new Error("AVYRON returned an empty response.");
-        }
-
-        loadingMessage.textContent = data.answer;
-
-        conversation.push({
-          role: "model",
-          text: data.answer
-        });
-
-        saveConversation();
-
-      } catch (error) {
-        console.error("AVYRON error:", error);
-
-        conversation.pop();
-
-        loadingMessage.textContent =
-          "Sorry, I couldn't connect to AVYRON right now. Please try again.";
-
-        saveConversation();
-
-      } finally {
-        isSending = false;
-        input.disabled = false;
-        sendButton.disabled = false;
-        newChatButton.disabled = false;
-        sendButton.textContent = "Send";
-        input.focus();
-        messages.scrollTop = messages.scrollHeight;
-      }
+    chat.messages.forEach(item => {
+      addMessage(
+        item.text,
+        item.role === "user" ? "user" : "bot"
+      );
     });
-  </script>
+
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addMessage(text, type) {
+    const message = document.createElement("div");
+    message.className = "message " + type;
+    message.textContent = text;
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+
+    return message;
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = "";
+
+    chats.forEach(chat => {
+      const item = document.createElement("div");
+      item.className = "chat-item";
+
+      const selectButton = document.createElement("button");
+      selectButton.type = "button";
+      selectButton.className = "chat-select";
+
+      if (chat.id === activeChatId) {
+        selectButton.classList.add("active");
+      }
+
+      selectButton.textContent = "💬 " + chat.title;
+      selectButton.title = chat.title;
+
+      selectButton.addEventListener("click", () => {
+        if (isSending || chat.id === activeChatId) return;
+
+        activeChatId = chat.id;
+        renderEverything();
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "delete-chat";
+      deleteButton.textContent = "×";
+      deleteButton.title = "Delete this conversation";
+
+      deleteButton.addEventListener("click", () => {
+        deleteChat(chat.id);
+      });
+
+      item.appendChild(selectButton);
+      item.appendChild(deleteButton);
+      chatList.appendChild(item);
+    });
+  }
+
+  function renderEverything() {
+    const chat = currentChat();
+
+    activeChatTitle.textContent =
+      chat ? chat.title : "Your conversation";
+
+    renderChatList();
+    renderMessages();
+  }
+
+  function deleteChat(id) {
+    if (isSending) return;
+
+    const confirmed = confirm(
+      "Delete this conversation permanently?"
+    );
+
+    if (!confirmed) return;
+
+    chats = chats.filter(chat => chat.id !== id);
+
+    if (activeChatId === id) {
+      activeChatId = chats.length > 0 ? chats[0].id : null;
+    }
+
+    if (!activeChatId) {
+      createChat();
+      return;
+    }
+
+    saveAllChats();
+    renderEverything();
+  }
+
+  newChatButton.addEventListener("click", () => {
+    if (isSending) return;
+    createChat();
+  });
+
+  loadAllChats();
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const question = input.value.trim();
+
+    if (!question || isSending) return;
+
+    const chat = currentChat();
+
+    if (!chat) return;
+
+    isSending = true;
+
+    chat.messages.push({
+      role: "user",
+      text: question
+    });
+
+    if (chat.title === "New Chat") {
+      chat.title = question.length > 30
+        ? question.slice(0, 30) + "..."
+        : question;
+    }
+
+    chat.updatedAt = Date.now();
+
+    saveAllChats();
+    renderEverything();
+
+    input.value = "";
+    input.disabled = true;
+    sendButton.disabled = true;
+    newChatButton.disabled = true;
+    sendButton.textContent = "Thinking...";
+
+    const loadingMessage = addMessage(
+      "AVYRON is thinking...",
+      "bot"
+    );
+
+    try {
+      const recentMessages = chat.messages.slice(-20);
+
+      const response = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: recentMessages
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "The AI service returned an error."
+        );
+      }
+
+      if (!data.answer) {
+        throw new Error("AVYRON returned an empty response.");
+      }
+
+      loadingMessage.textContent = data.answer;
+
+      chat.messages.push({
+        role: "model",
+        text: data.answer
+      });
+
+      chat.updatedAt = Date.now();
+
+      saveAllChats();
+
+    } catch (error) {
+      console.error("AVYRON error:", error);
+
+      chat.messages.pop();
+
+      loadingMessage.textContent =
+        "Sorry, I couldn't connect to AVYRON right now. Please try again.";
+
+      saveAllChats();
+
+    } finally {
+      isSending = false;
+      input.disabled = false;
+      sendButton.disabled = false;
+      newChatButton.disabled = false;
+      sendButton.textContent = "Send";
+      input.focus();
+      messages.scrollTop = messages.scrollHeight;
+      renderChatList();
+    }
+  });
+</script>
 
 </body>
 </html>
