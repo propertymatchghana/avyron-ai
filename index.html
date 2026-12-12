@@ -23,10 +23,15 @@
     .sidebar-heading{color:#8292ae;font-size:12px;font-weight:bold;margin:17px 8px 10px;text-transform:uppercase;letter-spacing:1px}
     #chatList,#memoryList{display:flex;flex-direction:column;gap:6px}
     .chat-item,.memory-item{display:flex;align-items:center;gap:7px}
+    .chat-search{width:100%;padding:11px 12px;margin:0 0 10px;border-radius:9px;border:1px solid #354563;background:#0d1528;color:white;font-size:13px}
+    .chat-search:focus{border-color:#65a8ff;outline:none}
     .chat-select{flex:1;min-width:0;padding:12px;text-align:left;background:transparent;color:#b9c7df;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .chat-select.active{background:#243553;color:white}
-    .delete-chat,.delete-memory{padding:8px 10px;background:transparent;color:#8292ae}
+    .delete-chat,.delete-memory,.rename-chat{padding:8px 9px;background:transparent;color:#8292ae}
     .delete-chat:hover,.delete-memory:hover{background:#472d3b}
+    .rename-chat:hover{background:#243553;color:white}
+    .chat-item .chat-select{flex:1}
+    .chat-item .rename-chat,.chat-item .delete-chat{flex:0 0 auto}
     .memory-item{align-items:flex-start;background:#18243a;border-radius:8px;padding:8px}
     .memory-text{flex:1;min-width:0;font-size:12px;color:#cbd8f0;line-height:1.5;overflow-wrap:anywhere}
     .memory-empty{color:#8292ae;font-size:12px;padding:5px 8px}
@@ -126,6 +131,9 @@
     </p>
 
     <div class="sidebar-heading">Chat History</div>
+    <input type="search" id="chatSearch" class="chat-search"
+      placeholder="Search chats and messages..." autocomplete="off"
+      aria-label="Search conversations">
     <div id="chatList"></div>
   </aside>
 
@@ -187,6 +195,7 @@
   const sendButton = document.getElementById("sendButton");
   const newChatButton = document.getElementById("newChat");
   const chatList = document.getElementById("chatList");
+  const chatSearch = document.getElementById("chatSearch");
   const memoryList = document.getElementById("memoryList");
   const clearMemoriesButton = document.getElementById("clearMemories");
   const saveStatus = document.getElementById("saveStatus");
@@ -742,24 +751,77 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
+  // SEARCH AND RENAME CHATS
+
   function renderChatList() {
     chatList.innerHTML = "";
 
-    chats.forEach(chat => {
+    const searchTerm = chatSearch.value.trim().toLowerCase();
+
+    const visibleChats = chats.filter(chat => {
+      if (!searchTerm) return true;
+
+      return chat.title.toLowerCase().includes(searchTerm) ||
+        chat.messages.some(message =>
+          message.text.toLowerCase().includes(searchTerm)
+        );
+    });
+
+    if (!visibleChats.length) {
+      const empty = document.createElement("div");
+      empty.className = "memory-empty";
+      empty.textContent = "No matching conversations found.";
+      chatList.appendChild(empty);
+      return;
+    }
+
+    visibleChats.forEach(chat => {
       const item = document.createElement("div");
       item.className = "chat-item";
 
       const select = document.createElement("button");
       select.type = "button";
-      select.className =
-        "chat-select" + (chat.id === activeChatId ? " active" : "");
+      select.className = "chat-select" +
+        (chat.id === activeChatId ? " active" : "");
 
       select.textContent = "💬 " + chat.title;
       select.title = chat.title;
 
       select.addEventListener("click", () => {
         if (isSending || chat.id === activeChatId) return;
+
         activeChatId = chat.id;
+        renderEverything();
+      });
+
+      const rename = document.createElement("button");
+      rename.type = "button";
+      rename.className = "rename-chat";
+      rename.textContent = "✎";
+      rename.title = "Rename this conversation";
+      rename.setAttribute("aria-label", "Rename " + chat.title);
+
+      rename.addEventListener("click", () => {
+        if (isSending) return;
+
+        const newTitle = prompt(
+          "Enter a new name for this conversation:",
+          chat.title
+        );
+
+        if (newTitle === null) return;
+
+        const cleanTitle = newTitle.trim().slice(0, 60);
+
+        if (!cleanTitle) {
+          alert("The conversation name cannot be empty.");
+          return;
+        }
+
+        chat.title = cleanTitle;
+        chat.updatedAt = Date.now();
+
+        saveAllChats();
         renderEverything();
       });
 
@@ -773,7 +835,7 @@
         deleteChat(chat.id);
       });
 
-      item.append(select, del);
+      item.append(select, rename, del);
       chatList.appendChild(item);
     });
   }
@@ -814,6 +876,9 @@
   newChatButton.addEventListener("click", () => {
     if (!isSending) createChat();
   });
+
+  // SEARCH CONVERSATIONS BY TITLE OR MESSAGE CONTENT
+  chatSearch.addEventListener("input", renderChatList);
 
   // INITIALIZE WEBSITE
 
