@@ -1063,68 +1063,1459 @@ updateDocumentControls();
 updateResearchControls();
 }
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meet AVYRON AI. Ask questions, analyse documents, research the web, explore ideas and discover new possibilities.">
+<title>AVYRON AI | Intelligence Without Boundaries</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#f5f7ff;min-height:100vh}
+header{padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #26314b;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;letter-spacing:2px}
+.logo span,h1 span{color:#75aaff}
+.header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status{color:#9caecc;font-size:13px}
+.account-area{display:flex;align-items:center;gap:8px}
+.account-label{font-size:12px;color:#b9c7df}
+.account-button,button{border:0;border-radius:9px;padding:10px 14px;color:white;background:#367cf6;font-weight:bold;cursor:pointer}
+.account-button.secondary{background:#293b5b;border:1px solid #405477}
+.account-button:hover,button:hover{background:#5791ff}
+.account-button.secondary:hover{background:#367cf6}
+button:disabled{opacity:.55;cursor:not-allowed}
+.app-layout{display:flex;min-height:calc(100vh - 70px)}
+.sidebar{width:285px;flex-shrink:0;background:#10182b;border-right:1px solid #26314b;padding:18px 14px;align-self:flex-start;position:sticky;top:0;max-height:100vh;overflow-y:auto}
+.new-chat{width:100%;padding:13px;text-align:left;margin-bottom:15px}
+.sidebar-heading{color:#8292ae;font-size:12px;font-weight:bold;margin:17px 8px 10px;text-transform:uppercase;letter-spacing:1px}
+#chatList,#memoryList{display:flex;flex-direction:column;gap:6px}
+.chat-item,.memory-item{display:flex;align-items:center;gap:7px}
+.chat-search{width:100%;padding:11px 12px;margin:0 0 10px;border-radius:9px;border:1px solid #354563;background:#0d1528;color:white;font-size:13px}
+.chat-search:focus,input:focus{border-color:#65a8ff;outline:none}
+.chat-select{flex:1;min-width:0;padding:12px;text-align:left;background:transparent;color:#b9c7df;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-select.active{background:#243553;color:white}
+.delete-chat,.delete-memory,.rename-chat{padding:8px 9px;background:transparent;color:#8292ae}
+.delete-chat:hover,.delete-memory:hover{background:#472d3b}
+.rename-chat:hover{background:#243553;color:white}
+.chat-item .rename-chat,.chat-item .delete-chat{flex:0 0 auto}
+.memory-item{align-items:flex-start;background:#18243a;border-radius:8px;padding:8px}
+.memory-text{flex:1;min-width:0;font-size:12px;color:#cbd8f0;line-height:1.5;overflow-wrap:anywhere}
+.memory-empty{color:#8292ae;font-size:12px;padding:5px 8px}
+.clear-memories{width:100%;margin-top:10px;background:#472d3b;font-size:12px}
+.clear-memories:hover{background:#66394e}
+.memory-note{font-size:11px;color:#8292ae;line-height:1.5;margin:10px 8px 16px}
+.main-content{flex:1;min-width:0;padding:35px 20px;display:flex;justify-content:center}
+.chat-area{width:min(850px,100%)}
+.hero{text-align:center;margin-bottom:28px}
+.orb{width:65px;height:65px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(135deg,#367cf6,#9c65ef);box-shadow:0 0 45px #3979e866}
+h1{font-size:clamp(28px,5vw,45px);margin:0 0 12px}
+.intro{color:#aab7d0;line-height:1.7}
+.chat{background:#151e33;border:1px solid #2b3855;border-radius:18px;padding:18px}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.chat-title{color:#cbd8f0;font-size:14px;font-weight:bold;overflow-wrap:anywhere;flex:1;min-width:0}
+.export-button{flex:0 0 auto;padding:8px 12px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}
+#messages{min-height:180px;max-height:450px;overflow-y:auto}
+.message{padding:13px 15px;margin:10px 0;border-radius:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}
+.bot{background:#202d48}
+.user{background:#244d86;margin-left:15%;white-space:pre-wrap}
+.message-content p{margin:0 0 10px}
+.message-content p:last-child{margin-bottom:0}
+.message strong{font-weight:700;color:#fff}
+.message h1,.message h2,.message h3{margin:14px 0 8px;color:#fff}
+.message h1{font-size:24px}
+.message h2{font-size:21px}
+.message h3{font-size:18px}
+.message ul,.message ol{padding-left:25px;margin:8px 0}
+.message li{margin:5px 0}
+.message blockquote{border-left:3px solid #65a8ff;padding-left:12px;margin:10px 0;color:#cbd8f0}
+.message pre{background:#0b1020;padding:14px;border-radius:9px;overflow-x:auto;margin:10px 0}
+.message code{background:#0b1020;padding:2px 5px;border-radius:4px;font-family:monospace}
+.message pre code{padding:0;background:transparent}
+.message a{color:#75aaff;overflow-wrap:anywhere}
+.message hr{border:0;border-top:1px solid #354563;margin:14px 0}
+.message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+.copy-button{padding:7px 13px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}
+.regenerate-button{background:#293b5b}
+.input-row{display:flex;gap:10px;margin-top:15px}
+input{min-width:0;padding:14px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}
+.input-row input{flex:1}
+#generateImageButton{background:#8055d9;white-space:nowrap}
+#generateImageButton:hover{background:#996ff0}
+#generateImageButton:disabled{opacity:.6;cursor:wait}
+.generated-image{display:block;width:100%;max-width:650px;height:auto;margin:12px auto;border-radius:12px;border:1px solid #354563}
+.image-download{display:inline-block;margin-top:10px;padding:10px 15px;background:#293b5b;color:#75aaff;text-decoration:none;border-radius:8px;font-size:13px}
+.notice{color:#8292ae;font-size:12px;text-align:center;margin-top:15px;line-height:1.5}
+footer{padding:18px;text-align:center;color:#8292ae;font-size:12px}
+.modal-backdrop{position:fixed;inset:0;background:#050914d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-backdrop.open{display:flex}
+.auth-modal{width:min(420px,100%);background:#151e33;border:1px solid #354563;border-radius:16px;padding:24px;box-shadow:0 20px 70px #0008}
+.auth-modal h2{margin:0 0 8px}
+.auth-modal p{color:#aab7d0;font-size:13px;line-height:1.5}
+.auth-modal label{display:block;margin:14px 0 6px;color:#cbd8f0;font-size:13px}
+.auth-modal input{width:100%}
+.auth-actions{display:flex;gap:9px;margin-top:18px}
+.auth-actions button{flex:1}
+.auth-switch{background:transparent;color:#75aaff;padding:8px 0;margin-top:8px}
+.auth-error{color:#ff9eae!important;min-height:18px}
+.close-modal{float:right;background:transparent;color:#9caecc;padding:4px 8px;font-size:20px}
+.sync-note{font-size:11px;color:#8292ae;margin-top:10px;text-align:center}
+.auto-memory-control{display:flex;align-items:flex-start;gap:9px;margin:8px 5px 16px;padding:10px;background:#18243a;border:1px solid #2b3855;border-radius:9px;cursor:pointer}
+.auto-memory-control input{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;padding:0;border:0;border-radius:3px;background:transparent;accent-color:#367cf6}
+.auto-memory-control span{display:flex;flex-direction:column;gap:4px}
+.auto-memory-control strong{font-size:12px;color:#dce8ff}
+.auto-memory-control small{font-size:11px;color:#9eacc5;line-height:1.45}
+.edit-memory{padding:7px 9px;background:transparent;color:#75aaff;flex:0 0 auto}
+.edit-memory:hover{background:#243553;color:white}
+
+/* DOCUMENT INTELLIGENCE */
+.document-panel{margin:14px 0 18px;padding:15px;background:#101a30;border:1px solid #354563;border-radius:13px}
+.document-heading{font-size:14px;font-weight:bold;color:#dce8ff;margin-bottom:7px}
+.document-description{font-size:12px;color:#9eacc5;line-height:1.6;margin:0 0 12px}
+.document-upload-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.document-file-input{display:none}
+.upload-label{display:inline-block;padding:11px 14px;background:#293b5b;border:1px solid #405477;border-radius:9px;color:#dce8ff;font-size:13px;font-weight:bold;cursor:pointer}
+.upload-label:hover{background:#367cf6}
+.document-clear{background:#472d3b;padding:10px 12px;font-size:12px}
+.document-clear:hover{background:#66394e}
+.document-status{font-size:12px;color:#9eacc5;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+.document-status.ready{color:#86d9b0}
+.document-status.error{color:#ff9eae}
+.document-question-row{display:flex;gap:9px;margin-top:12px}
+.document-question-row input{flex:1;width:100%;font-size:14px}
+.document-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.document-actions button{font-size:12px;padding:9px 12px;background:#344d78}
+.document-actions button:hover{background:#367cf6}
+.document-actions button:disabled{opacity:.5;cursor:not-allowed}
+.document-limit{font-size:11px;color:#8292ae;line-height:1.5;margin-top:10px}
+
+/* LIVE WEB RESEARCH */
+.research-panel{margin:14px 0 18px;padding:15px;background:#101a30;border:1px solid #354563;border-radius:13px}
+.research-heading{font-size:14px;font-weight:bold;color:#dce8ff;margin-bottom:7px}
+.research-description{font-size:12px;color:#9eacc5;line-height:1.6;margin:0 0 12px}
+.research-question-row{display:flex;gap:9px}
+.research-question-row input{flex:1;width:100%;font-size:14px}
+#researchButton{background:#8055d9;white-space:nowrap}
+#researchButton:hover{background:#996ff0}
+.research-status{font-size:12px;color:#9eacc5;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+.research-status.ready{color:#86d9b0}
+.research-status.error{color:#ff9eae}
+.research-limit{font-size:11px;color:#8292ae;line-height:1.5;margin-top:10px}
+
+/* AVYRON SUBSCRIPTIONS */
+.subscription-panel{margin:18px 5%;padding:18px;background:#101a30;border:1px solid #354563;border-radius:13px}
+.subscription-heading{font-size:18px;font-weight:bold;margin-bottom:8px}
+.subscription-description{color:#9eacc5;font-size:13px;line-height:1.6}
+.subscription-status{margin:12px 0;padding:11px;background:#18243a;border-radius:8px;color:#cbd8f0;font-size:13px}
+.subscription-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
+.subscription-card{padding:14px;background:#18243a;border:1px solid #354563;border-radius:11px;min-width:0}
+.subscription-card h3{margin:0 0 8px;color:#dce8ff}
+.subscription-price{font-size:22px;font-weight:bold;margin:10px 0}
+.subscription-card p{font-size:12px;line-height:1.6;color:#9eacc5;min-height:55px}
+.subscription-card button{width:100%;margin-top:8px}
+.subscription-refresh{background:#293b5b;border:1px solid #405477}
+@media(max-width:650px){.subscription-plans{grid-template-columns:1fr}.subscription-card p{min-height:0}}
+
+@media(max-width:650px){
+header{padding:14px 4%}
+.logo{font-size:20px}
+.status{font-size:11px}
+.header-right{justify-content:flex-end}
+.app-layout{flex-direction:column}
+.sidebar{width:100%;position:static;max-height:none;overflow:visible;border-right:0;border-bottom:1px solid #26314b;padding:12px}
+.new-chat{margin-bottom:5px}
+#memoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#chatList{flex-direction:row;overflow-x:auto;padding-bottom:5px}
+.chat-item{flex:0 0 190px}
+.sidebar-heading{margin:12px 5px 8px}
+.main-content{padding:25px 12px}
+.input-row,.document-question-row,.research-question-row{flex-direction:column}
+.input-row button,.document-question-row button,.research-question-row button{width:100%}
+.chat{padding:12px}
+.account-label{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.document-panel,.research-panel{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">AVYRON<span> AI</span></div>
+<div class="header-right">
+<div class="status">● Your AI journey starts here</div>
+<div class="account-area">
+<span class="account-label" id="accountLabel">Guest mode</span>
+<button type="button" class="account-button" id="accountButton">Sign in</button>
+<button type="button" class="account-button secondary" id="logoutButton" hidden>Log out</button>
+</div>
+</div>
+</header>
+
+<section class="subscription-panel">
+  <div class="subscription-heading">AVYRON Membership Plans</div>
+  <p class="subscription-description">
+    Choose a membership to access the features and usage allowances offered by your plan.
+    You can manage your subscription through Paddle checkout.
+  </p>
+  <div class="subscription-status" id="subscriptionStatus">
+    Sign in to view your subscription status.
+  </div>
+  <button type="button" class="subscription-refresh" id="refreshSubscription">
+    Refresh Subscription Status
+  </button>
+  <div class="subscription-plans">
+    <div class="subscription-card">
+      <h3>AVYRON Plus</h3>
+      <div class="subscription-price">$2.99 <small>/ month</small></div>
+      <p>Monthly membership for users who want to support and use AVYRON AI.</p>
+      <button type="button" class="plan-button" data-plan="plus">Choose Plus</button>
+    </div>
+    <div class="subscription-card">
+      <h3>AVYRON Pro</h3>
+      <div class="subscription-price">$6.99 <small>/ month</small></div>
+      <p>Advanced AI access, higher usage limits, image generation and live web research.</p>
+      <button type="button" class="plan-button" data-plan="pro">Choose Pro</button>
+    </div>
+    <div class="subscription-card">
+      <h3>AVYRON Business</h3>
+      <div class="subscription-price">$14.99 <small>/ month</small></div>
+      <p>Premium AI membership with higher usage limits and advanced productivity features.</p>
+      <button type="button" class="plan-button" data-plan="business">Choose Business</button>
+    </div>
+  </div>
+  <p class="notice">Secure subscription checkout powered by Paddle. Prices are in USD.</p>
+</section>
+
+<div class="app-layout">
+<aside class="sidebar">
+<button type="button" class="new-chat" id="newChat">+ New Chat</button>
+<div class="sidebar-heading">Shared Memory</div>
+<div id="memoryList"></div>
+<button type="button" class="clear-memories" id="clearMemories">Clear All Memories</button>
+<p class="memory-note" id="memoryNote">Guest memories are saved in this browser. Sign in to sync memories across devices.</p>
+<label class="auto-memory-control" for="autoMemoryToggle"><input type="checkbox" id="autoMemoryToggle" checked> <span><strong>Automatic Memory</strong><small>Save useful, non-sensitive details from our conversations. You can switch this off anytime.</small></span></label>
+<div class="sidebar-heading">Chat History</div>
+<input type="search" id="chatSearch" class="chat-search" placeholder="Search chats and messages..." autocomplete="off" aria-label="Search conversations">
+<div id="chatList"></div>
+</aside>
+
+<main class="main-content">
+<div class="chat-area">
+<div class="hero">
+<div class="orb"></div>
+<h1>Meet <span>AVYRON AI</span></h1>
+<p class="intro">Intelligence Without Boundaries.<br>Ask questions, explore ideas and discover new possibilities.</p>
+</div>
+<section class="chat">
+<div class="chat-top">
+<div class="chat-title" id="activeChatTitle">Your conversation</div>
+<button type="button" class="export-button" id="exportChat">⬇ Export Chat</button>
+</div>
+
+<!-- PDF DOCUMENT WORKSPACE -->
+<section class="document-panel">
+<div class="document-heading">📄 Document Intelligence</div>
+<p class="document-description">Upload a PDF and let AVYRON summarise it, explain difficult sections, find key points or answer questions about its contents.</p>
+<div class="document-upload-row">
+<label class="upload-label" for="pdfFile">📎 Upload PDF</label>
+<input class="document-file-input" type="file" id="pdfFile" accept=".pdf,application/pdf">
+<button type="button" class="document-clear" id="clearDocument" hidden>Remove PDF</button>
+</div>
+<p class="document-status" id="documentStatus" aria-live="polite">No document uploaded. Sign in to use Document Intelligence.</p>
+<div class="document-question-row">
+<input id="documentQuestion" type="text" maxlength="4000" placeholder="Ask a question about your PDF..." autocomplete="off" disabled>
+<button type="button" id="askDocument" disabled>Ask PDF</button>
+</div>
+<div class="document-actions">
+<button type="button" id="summarizeDocument" disabled>Summarise PDF</button>
+<button type="button" id="keyPointsDocument" disabled>Find Key Points</button>
+<button type="button" id="explainDocument" disabled>Explain Document</button>
+</div>
+<div class="document-limit">PDF limit: 10 MB and 60,000 extracted characters. Text-based PDFs only for now; scanned PDFs and image-only pages require OCR, which is not yet supported.</div>
+</section>
+
+<!-- LIVE WEB RESEARCH -->
+<section class="research-panel">
+<div class="research-heading">🌐 Live Web Research</div>
+<p class="research-description">Ask AVYRON about current events, recent developments, technology, business, education and other topics. AVYRON will search the web and provide source links.</p>
+<div class="research-question-row">
+<input id="researchQuestion" type="text" maxlength="4000" placeholder="What would you like AVYRON to research?" autocomplete="off">
+<button type="button" id="researchButton">🔎 Research</button>
+</div>
+<p class="research-status" id="researchStatus" aria-live="polite">Sign in to use Live Web Research.</p>
+<div class="research-limit">Research availability depends on your Gemini API plan, billing and Google Search grounding allowance.</div>
+</section>
+
+<div id="messages" aria-live="polite"></div>
+<form class="input-row" id="chatForm">
+<input id="question" type="text" placeholder="Ask AVYRON anything..." autocomplete="off" maxlength="4000" required>
+<button type="submit" id="sendButton">Send</button>
+<button type="button" id="generateImageButton">🎨 Generate Image</button>
+</form>
+<p class="notice" id="saveStatus">Powered by AVYRON AI • Guest chats are saved in this browser</p>
+</section>
+</div>
+</main>
+</div>
+
+<footer>© 2026 AVYRON AI. Built with ambition.</footer>
+
+<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+<div class="auth-modal">
+<button type="button" class="close-modal" id="closeAuth" aria-label="Close">×</button>
+<h2 id="authTitle">Sign in to AVYRON</h2>
+<p id="authDescription">Sign in to sync your chats and memories across devices. You can continue as a guest without an account.</p>
+<form id="authForm">
+<label for="authEmail">Email address</label>
+<input id="authEmail" type="email" autocomplete="email" maxlength="180" required placeholder="you@example.com">
+<label for="authPassword">Password</label>
+<input id="authPassword" type="password" autocomplete="current-password" minlength="10" maxlength="128" required placeholder="At least 10 characters">
+<p class="auth-error" id="authError" aria-live="polite"></p>
+<div class="auth-actions">
+<button type="submit" id="authSubmit">Sign in</button>
+<button type="button" class="account-button secondary" id="cancelAuth">Cancel</button>
+</div>
+</form>
+<button type="button" class="auth-switch" id="authSwitch">Create a new account</button>
+<div class="sync-note">Your password is sent securely to the AVYRON backend over HTTPS and is not saved in this browser.</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+
+<script>
+"use strict";
+
+const WORKER_URL="https://ancient-mud-6f67avyron-ai-backend.workers.dev";
+const STORAGE_KEY="avyron_chats_v1",OLD_STORAGE_KEY="avyron_current_conversation",MEMORY_KEY="avyron_shared_memories_v1",AUTH_KEY="avyron_auth_token_v1",AUTO_MEMORY_KEY="avyron_auto_memory_v1";
+const MAX_DOCUMENT_CHARS=60000;
+const MAX_PDF_BYTES=10*1024*1024;
+
+const $=id=>document.getElementById(id);
+const form=$("chatForm"),input=$("question"),messages=$("messages"),sendButton=$("sendButton"),newChatButton=$("newChat"),chatList=$("chatList"),chatSearch=$("chatSearch"),memoryList=$("memoryList"),clearMemoriesButton=$("clearMemories"),saveStatus=$("saveStatus"),activeChatTitle=$("activeChatTitle"),exportChatButton=$("exportChat"),accountButton=$("accountButton"),logoutButton=$("logoutButton"),accountLabel=$("accountLabel"),generateImageButton=$("generateImageButton");
+
+let chats=[],memories=[],activeChatId=null,isSending=false,authToken=localStorage.getItem(AUTH_KEY)||"",currentUser=null,authMode="login",syncQueue=Promise.resolve(),isMergingCloud=false,autoMemoryEnabled=localStorage.getItem(AUTO_MEMORY_KEY)!=="false";
+let activeDocument=null;
+let isExtractingDocument=false;
+
+if(typeof pdfjsLib!=="undefined"){
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function createId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function currentChat(){return chats.find(c=>c.id===activeChatId)}
+function setStatus(message){saveStatus.textContent=message}
+
+function displayMarkdown(element,text){
+if(typeof marked==="undefined"||typeof DOMPurify==="undefined"){element.textContent=text;return}
+element.innerHTML=DOMPurify.sanitize(marked.parse(String(text),{gfm:true,breaks:true}));
+}
+
+async function apiRequest(action,payload={},authenticated=true){
+const headers={"Content-Type":"application/json"};
+if(authenticated&&authToken)headers.Authorization="Bearer "+authToken;
+const response=await fetch(WORKER_URL,{method:"POST",headers,body:JSON.stringify({action,...payload})});
+let data;
+try{data=await response.json()}catch(_){throw new Error("The server returned an unreadable response.")}
+if(!response.ok)throw new Error(data.error||("Request failed ("+response.status+")"));
+return data;
+}
+
+async function callAI(messageList){
+const response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:messageList,memory:memories})});
+let data;
+try{data=await response.json()}catch(_){throw new Error("The AI service returned an unreadable response.")}
+if(!response.ok)throw new Error(data.error||"The AI service returned an error.");
+return data;
+}
+  /* IMAGE REQUEST DETECTION */
+function detectImageRequest(message){
+const text=message.trim();
+const patterns=[
+/^(please\s+)?(generate|create|make|draw|design|produce)\s+(me\s+)?(an?\s+)?(image|picture|photo|illustration|artwork|drawing)\s+(of\s+)?/i,
+/^(please\s+)?(draw|paint)\s+(me\s+)?/i,
+/^(please\s+)?(show|make)\s+me\s+(an?\s+)?(image|picture|photo)\s+(of\s+)?/i
+];
+for(const pattern of patterns){
+if(pattern.test(text)){
+const prompt=text.replace(pattern,"").trim();
+return prompt.length>=3?prompt:null;
+}
+}
+return null;
+}
+
+/* IMAGE GENERATION */
+async function generateImage(prompt){
+if(!authToken||!currentUser){
+setStatus("Please sign in before generating images.");
+openAuth("login");
+return;
+}
+if(isSending)return;
+const cleanPrompt=prompt.trim();
+if(!cleanPrompt){setStatus("Enter a description of the image you want.");input.focus();return}
+
+isSending=true;
+generateImageButton.disabled=true;
+generateImageButton.textContent="Creating image...";
+input.disabled=true;
+sendButton.disabled=true;
+newChatButton.disabled=true;
+updateResearchControls();
+updateDocumentControls();
+
+const loading=addMessage("🎨 AVYRON is creating your image. This may take a little while...","bot");
+
+try{
+const data=await apiRequest("generate_image",{prompt:cleanPrompt},true);
+if(!data.image||!data.image.startsWith("data:image/"))throw new Error("The server did not return a valid image.");
+
+const content=loading.querySelector(".message-content");
+content.textContent="Your image is ready!";
+const image=document.createElement("img");
+image.className="generated-image";
+image.src=data.image;
+image.alt=cleanPrompt;
+const download=document.createElement("a");
+download.className="image-download";
+download.href=data.image;
+download.download="avyron-generated-image.jpg";
+download.textContent="⬇ Download Image";
+content.append(image,download);
+setStatus("✓ Image generated successfully. Download it to keep.");
+
+}catch(error){
+console.error("Image generation error:",error);
+updateMessage(loading,"Sorry, I couldn't generate that image. "+error.message);
+setStatus("Image generation failed. Please try again.");
+if(/unauthorized|expired|session/i.test(error.message)){
+authToken="";currentUser=null;localStorage.removeItem(AUTH_KEY);renderAccount();openAuth("login");
+}
+}finally{
+isSending=false;
+generateImageButton.disabled=false;
+generateImageButton.textContent="🎨 Generate Image";
+input.disabled=false;sendButton.disabled=false;newChatButton.disabled=false;
+clearMemoriesButton.disabled=memories.length===0;
+updateDocumentControls();
+updateResearchControls();
+input.focus();messages.scrollTop=messages.scrollHeight;
+}
+}
+
+/* DOCUMENT INTELLIGENCE */
+function setDocumentStatus(message,type=""){
+const status=$("documentStatus");
+status.textContent=message;
+status.className="document-status"+(type?" "+type:"");
+}
+
+function updateDocumentControls(){
+const ready=!!activeDocument&&!isExtractingDocument&&!!authToken&&!!currentUser;
+$("documentQuestion").disabled=!ready||isSending;
+$("askDocument").disabled=!ready||isSending;
+$("summarizeDocument").disabled=!ready||isSending;
+$("keyPointsDocument").disabled=!ready||isSending;
+$("explainDocument").disabled=!ready||isSending;
+$("clearDocument").hidden=!activeDocument;
+$("pdfFile").disabled=isExtractingDocument||isSending;
+}
+
+function clearActiveDocument(){
+activeDocument=null;
+$("pdfFile").value="";
+$("documentQuestion").value="";
+setDocumentStatus(currentUser?"No document uploaded. Choose a PDF to begin.":"No document uploaded. Sign in to use Document Intelligence.");
+updateDocumentControls();
+}
+
+async function extractPdfText(file){
+if(typeof pdfjsLib==="undefined")throw new Error("The PDF reading library could not load. Refresh the page and try again.");
+if(!file)throw new Error("Please choose a PDF file.");
+if(file.size>MAX_PDF_BYTES)throw new Error("This PDF is larger than 10 MB. Please choose a smaller file.");
+if(file.size===0)throw new Error("This file is empty.");
+if(file.type&&file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))throw new Error("Please choose a PDF file.");
+
+const buffer=await file.arrayBuffer();
+const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;
+let pages=[];
+let total=0;
+
+for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+const page=await pdf.getPage(pageNumber);
+const content=await page.getTextContent();
+const pageText=content.items.map(item=>item.str||"").join(" ").replace(/\s+/g," ").trim();
+if(pageText){
+const section="\n\n[Page "+pageNumber+"]\n"+pageText;
+if(total+section.length>MAX_DOCUMENT_CHARS){
+throw new Error("The extracted PDF text exceeds 60,000 characters. Please use a shorter document.");
+}
+pages.push(section);
+total+=section.length;
+}
+}
+
+const text=pages.join("\n");
+if(!text.trim())throw new Error("No selectable text was found. This may be a scanned or image-only PDF. OCR is not supported yet.");
+return{text,pages:pdf.numPages};
+}
+
+async function handlePdfUpload(event){
+const file=event.target.files&&event.target.files[0];
+if(!file)return;
+
+if(!authToken||!currentUser){
+$("pdfFile").value="";
+setDocumentStatus("Please sign in before uploading and analysing documents.","error");
+openAuth("login");
+return;
+}
+if(isSending||isExtractingDocument)return;
+
+if(file.type&&file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
+$("pdfFile").value="";
+setDocumentStatus("Please select a PDF file.","error");
+return;
+}
+
+isExtractingDocument=true;
+activeDocument=null;
+updateDocumentControls();
+setDocumentStatus("Reading "+file.name+" and extracting text. Please wait…");
+
+try{
+const extracted=await extractPdfText(file);
+activeDocument={name:file.name,text:extracted.text,pages:extracted.pages};
+setDocumentStatus("✓ Ready: "+file.name+" • "+extracted.pages+" pages • "+extracted.text.length.toLocaleString()+" characters. You can now ask questions.","ready");
+setStatus("PDF ready for analysis. Its full text is held temporarily in this browser.");
+}catch(error){
+console.error("PDF extraction error:",error);
+activeDocument=null;
+setDocumentStatus(error.message||"Could not read this PDF.","error");
+$("pdfFile").value="";
+}finally{
+isExtractingDocument=false;
+updateDocumentControls();
+}
+}
+
+async function analyzeDocument(question){
+if(!authToken||!currentUser){
+setStatus("Please sign in before using Document Intelligence.");
+openAuth("login");
+return;
+}
+if(!activeDocument){
+setDocumentStatus("Upload a PDF before asking a question.","error");
+return;
+}
+if(isSending||isExtractingDocument)return;
+
+const cleanQuestion=String(question||"").trim();
+if(!cleanQuestion)return;
+
+const chat=currentChat();
+if(!chat)return;
+
+isSending=true;
+updateDocumentControls();
+updateResearchControls();
+input.disabled=true;
+sendButton.disabled=true;
+generateImageButton.disabled=true;
+newChatButton.disabled=true;
+clearMemoriesButton.disabled=true;
+
+chat.messages.push({role:"user",text:"[PDF: "+activeDocument.name+"] "+cleanQuestion});
+if(chat.title==="New Chat")chat.title=cleanQuestion.length>30?cleanQuestion.slice(0,30)+"...":cleanQuestion;
+chat.updatedAt=Date.now();
+saveAllChats();
+renderEverything();
+const loading=addMessage("AVYRON is analysing your PDF…","bot");
+$("documentQuestion").value="";
+
+try{
+const data=await apiRequest("analyze_document",{
+documentText:activeDocument.text,
+question:cleanQuestion,
+fileName:activeDocument.name
+},true);
+
+if(!data.answer)throw new Error("AVYRON returned an empty document analysis.");
+updateMessage(loading,data.answer);
+chat.messages.push({role:"model",text:data.answer,regenerable:false});
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+setStatus("✓ Document analysis completed.");
+}catch(error){
+console.error("Document analysis error:",error);
+const message="I couldn't analyse this PDF. "+error.message;
+updateMessage(loading,message);
+chat.messages.push({role:"model",text:message,regenerable:false});
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+setStatus("Document analysis failed. Check your connection and try again.");
+if(/unauthorized|expired|session/i.test(error.message)){
+authToken="";currentUser=null;localStorage.removeItem(AUTH_KEY);renderAccount();
+setDocumentStatus("Your session expired. Sign in again to use Document Intelligence.","error");
+}
+}finally{
+isSending=false;
+input.disabled=false;
+sendButton.disabled=false;
+generateImageButton.disabled=false;
+newChatButton.disabled=false;
+clearMemoriesButton.disabled=memories.length===0;
+updateDocumentControls();
+updateResearchControls();
+renderMemories();
+renderChatList();
+messages.scrollTop=messages.scrollHeight;
+}
+}
+
+/* LIVE WEB RESEARCH */
+function setResearchStatus(message,type=""){
+const status=$("researchStatus");
+status.textContent=message;
+status.className="research-status"+(type?" "+type:"");
+}
+
+function updateResearchControls(){
+const ready=!!authToken&&!!currentUser&&!isSending;
+$("researchQuestion").disabled=!ready;
+$("researchButton").disabled=!ready;
+}
+
+function escapeMarkdownTitle(value){
+return String(value||"Research source")
+.replace(/\\/g,"\\\\")
+.replace(/\[/g,"\\[")
+.replace(/\]/g,"\\]")
+.replace(/\*/g,"\\*")
+.replace(/\_/g,"\\_")
+.replace(/\`/g,"\\`");
+}
+
+async function runWebResearch(){
+if(!authToken||!currentUser){
+setResearchStatus("Please sign in before using Live Web Research.","error");
+openAuth("login");
+return;
+}
+
+if(isSending)return;
+
+const question=$("researchQuestion").value.trim();
+
+if(!question){
+setResearchStatus("Enter a question you want AVYRON to research.","error");
+$("researchQuestion").focus();
+return;
+}
+
+const chat=currentChat();
+
+if(!chat){
+setResearchStatus("Please start a new chat and try again.","error");
+return;
+}
+
+isSending=true;
+updateResearchControls();
+updateDocumentControls();
+
+input.disabled=true;
+sendButton.disabled=true;
+generateImageButton.disabled=true;
+newChatButton.disabled=true;
+clearMemoriesButton.disabled=true;
+
+const researchButton=$("researchButton");
+researchButton.textContent="Researching...";
+setResearchStatus("AVYRON is searching the web and checking available sources. Please wait…");
+
+chat.messages.push({
+role:"user",
+text:"🌐 Live Web Research: "+question
+});
+
+if(chat.title==="New Chat"){
+chat.title=question.length>30?question.slice(0,30)+"...":question;
+}
+
+chat.updatedAt=Date.now();
+saveAllChats();
+renderEverything();
+
+const loading=addMessage(
+"🌐 AVYRON is researching your question using live web search…",
+"bot"
+);
+
+$("researchQuestion").value="";
+
+try{
+const data=await apiRequest(
+"web_research",
+{question},
+true
+);
+
+if(!data.answer){
+throw new Error("AVYRON returned an empty research answer.");
+}
+
+if(!Array.isArray(data.sources)||data.sources.length===0){
+throw new Error("No verifiable source links were returned.");
+}
+
+const validSources=data.sources.filter(source=>{
+if(!source||typeof source.url!=="string")return false;
+try{
+const url=new URL(source.url);
+return url.protocol==="https:"||url.protocol==="http:";
+}catch(_){
+return false;
+}
+});
+
+if(!validSources.length){
+throw new Error("No valid source links were returned.");
+}
+
+const sourceMarkdown=validSources.map(source=>{
+const title=escapeMarkdownTitle(source.title);
+return "- ["+title+"]("+source.url+")";
+}).join("\n");
+
+const completeAnswer=
+data.answer.trim()+
+"\n\n### Sources\n"+
+sourceMarkdown;
+
+updateMessage(loading,completeAnswer);
+
+chat.messages.push({
+role:"model",
+text:completeAnswer,
+regenerable:false
+});
+
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+
+setResearchStatus(
+"✓ Research completed. "+validSources.length+" source link(s) returned.",
+"ready"
+);
+
+setStatus("✓ Live Web Research completed successfully.");
+
+}catch(error){
+console.error("Live Web Research error:",error);
+
+const message=
+"I couldn't complete Live Web Research. "+
+(error.message||"Please try again.");
+
+updateMessage(loading,message);
+
+chat.messages.push({
+role:"model",
+text:message,
+regenerable:false
+});
+
+chat.updatedAt=Date.now();
+saveAllChats();
+queueChatSync(chat);
+
+setResearchStatus(message,"error");
+setStatus("Live Web Research failed.");
+
+if(/unauthorized|expired|session/i.test(error.message)){
+authToken="";
+currentUser=null;
+localStorage.removeItem(AUTH_KEY);
+renderAccount();
+
+setResearchStatus(
+"Your session expired. Please sign in again.",
+"error"
+);
+}
+}finally{
+isSending=false;
+
+input.disabled=false;
+sendButton.disabled=false;
+generateImageButton.disabled=false;
+newChatButton.disabled=false;
+clearMemoriesButton.disabled=memories.length===0;
+
+researchButton.disabled=false;
+researchButton.textContent="🔎 Research";
+
+updateDocumentControls();
+updateResearchControls();
+
+renderMemories();
+renderChatList();
+
+messages.scrollTop=messages.scrollHeight;
+input.focus();
+}
+}
+
+/* MESSAGE UTILITIES */
+function copyMessage(text,button){
+const copy=async()=>{
+try{
+if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}
+else{
+const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();
+const ok=document.execCommand("copy");t.remove();if(!ok)throw Error("Copy failed");
+}
+button.textContent="✓ Copied!";
+}catch(e){button.textContent="Copy failed"}
+setTimeout(()=>button.textContent="📋 Copy",1800);
+};
+copy();
+}
+
+function addMessage(text,type){
+const el=document.createElement("div");el.className="message "+type;
+const content=document.createElement("div");content.className="message-content";
+if(type==="bot"){
+displayMarkdown(content,text);el.dataset.copyText=text;
+const actions=document.createElement("div");actions.className="message-actions";
+const copy=document.createElement("button");copy.type="button";copy.className="copy-button";copy.textContent="📋 Copy";
+copy.addEventListener("click",()=>copyMessage(el.dataset.copyText||"",copy));
+actions.appendChild(copy);el.append(content,actions);
+}else{content.textContent=text;el.appendChild(content)}
+messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;
+}
+
+function updateMessage(el,text){
+const content=el.querySelector(".message-content");
+if(content){el.dataset.copyText=text;displayMarkdown(content,text)}
+}
+
+function addRegenerateButton(el){
+const actions=el.querySelector(".message-actions");
+if(!actions||actions.querySelector(".regenerate-button"))return;
+const b=document.createElement("button");b.type="button";b.className="copy-button regenerate-button";b.textContent="↻ Regenerate";
+b.addEventListener("click",()=>regenerateLastAnswer(b));actions.appendChild(b);
+}
+
+function renderMessages(){
+const chat=currentChat();messages.innerHTML="";
+if(!chat||!chat.messages.length){addMessage("Hello! I'm AVYRON AI. Welcome! What would you like to explore today?","bot");return}
+chat.messages.forEach((m,i)=>{
+const el=addMessage(m.text,m.role==="user"?"user":"bot");
+if(m.role==="model"&&m.regenerable&&i===chat.messages.length-1)addRegenerateButton(el);
+});
+messages.scrollTop=messages.scrollHeight;
+}
+
+function renderMemories(){
+memoryList.innerHTML="";
+if(!memories.length){
+const empty=document.createElement("div");empty.className="memory-empty";empty.textContent="No saved memories yet.";memoryList.appendChild(empty);clearMemoriesButton.disabled=true;return;
+}
+clearMemoriesButton.disabled=false;
+memories.forEach((memory,index)=>{
+const item=document.createElement("div");item.className="memory-item";
+const text=document.createElement("div");text.className="memory-text";text.textContent=memory;
+const edit=document.createElement("button");edit.type="button";edit.className="edit-memory";edit.textContent="✎";edit.title="Edit this memory";edit.setAttribute("aria-label","Edit this memory");
+edit.addEventListener("click",()=>{
+const updated=prompt("Edit this memory:",memories[index]);if(updated===null)return;
+const cleaned=updated.trim();if(!cleaned){alert("A memory cannot be empty.");return}
+if(cleaned.length>200){alert("Keep memories to 200 characters or fewer.");return}
+if(memories.some((existing,i)=>i!==index&&existing.toLowerCase()===cleaned.toLowerCase())){alert("That memory already exists.");return}
+memories[index]=cleaned;saveMemories();setStatus("✓ Memory updated and saved. Syncing to your account if signed in…");
+});
+const remove=document.createElement("button");remove.type="button";remove.className="delete-memory";remove.textContent="×";remove.title="Delete this memory";remove.setAttribute("aria-label","Delete this memory");
+remove.addEventListener("click",()=>{
+if(!confirm("Delete this saved memory?"))return;memories.splice(index,1);saveMemories();
+});
+item.append(text,edit,remove);memoryList.appendChild(item);
+});
+}
+
+function loadMemories(){
+try{const parsed=JSON.parse(localStorage.getItem(MEMORY_KEY)||"[]");memories=Array.isArray(parsed)?parsed.filter(x=>typeof x==="string"&&x.trim()&&x.length<=200).slice(0,30):[]}
+catch(_){memories=[]}
+renderMemories();
+}
+
+function saveMemories(){
+try{
+localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));renderMemories();
+setStatus(currentUser?"Memories saved on this device. Syncing to your account…":"Shared memories saved in this browser");
+if(currentUser&&!isMergingCloud)queueMemorySync();return true;
+}catch(e){setStatus("Could not save memories in this browser.");return false}
+}
+
+async function extractAutomaticMemories(userMessage,assistantAnswer){
+if(!autoMemoryEnabled||!userMessage||!assistantAnswer)return;
+const prompt=`You are AVYRON AI's private memory extraction helper. Read the user's latest message and the assistant's reply. Return ONLY a valid JSON array of strings, with at most 3 concise facts that are clearly and directly stated by the USER and likely to remain useful in future conversations. Save stable preferences, ongoing goals/projects, skills, or durable work/learning preferences only. Do not infer or guess. Do not save temporary plans, one-time questions, facts about other people, or information stated only by the assistant. NEVER save sensitive or highly personal information, including health or mental health, religion, political beliefs, sexuality, intimate life, criminal/legal history, passwords, security details, financial/account details, or precise home/work location. If nothing qualifies, return []. Each fact must be under 180 characters. Existing memories (for avoiding duplicates): ${JSON.stringify(memories)}. USER MESSAGE: ${userMessage}
+ASSISTANT REPLY: ${assistantAnswer}`;
+try{
+const result=await callAI([{role:"user",text:prompt}]);if(!result||typeof result.answer!=="string")return;
+let raw=result.answer.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
+const start=raw.indexOf("["),end=raw.lastIndexOf("]");if(start<0||end<start)return;
+const extracted=JSON.parse(raw.slice(start,end+1));if(!Array.isArray(extracted))return;
+let changed=false;
+for(const item of extracted){
+if(typeof item!=="string")continue;
+const fact=item.trim().replace(/[\r\n]+/g," ").slice(0,180);
+if(!fact||memories.some(existing=>existing.toLowerCase()===fact.toLowerCase()))continue;
+if(/\b(health|medical|diagnos|medication|religio|church|muslim|christian|politic|election|sexual|password|bank account|account number|salary|debt|loan|credit card|criminal|arrest|home address|street address|coordinates)\b/i.test(fact))continue;
+if(memories.length>=30)memories.shift();memories.push(fact);changed=true;
+}
+if(changed)saveMemories();
+}catch(error){console.warn("Automatic memory extraction was skipped",error)}
+}
+
+function loadAutoMemorySetting(){
+const toggle=$("autoMemoryToggle");if(!toggle)return;toggle.checked=autoMemoryEnabled;
+toggle.addEventListener("change",()=>{
+autoMemoryEnabled=toggle.checked;localStorage.setItem(AUTO_MEMORY_KEY,autoMemoryEnabled?"true":"false");
+setStatus(autoMemoryEnabled?"Automatic Memory is on.":"Automatic Memory is off. Your existing memories are kept.");
+});
+}
+
+function rememberFact(command){
+const match=command.trim().match(/^(?:please\s+)?(?:remember(?:\s+that)?|save(?:\s+this)?)\s+(.+?)\s*$/i);
+if(!match)return null;
+const fact=match[1].trim().replace(/[.!?]+$/,"").trim();if(!fact||fact.length>200)return null;
+if(!memories.some(x=>x.toLowerCase()===fact.toLowerCase())){if(memories.length>=30)memories.shift();memories.push(fact);saveMemories()}
+return fact;
+}
+
+function forgetFact(command){
+const clean=command.trim();
+if(/^(?:please\s+)?(?:forget|delete|clear)\s+(?:all|everything|all my memories|my memories)$/i.test(clean)){memories=[];saveMemories();return "I've cleared all saved memories."}
+const match=clean.match(/^(?:please\s+)?(?:forget|delete|remove)\s+(.+)$/i);if(!match)return null;
+const target=match[1].toLowerCase().replace(/[.!?]/g,"").replace(/\b(my|the|that|this|about|information|memory|memories)\b/g," ").trim();
+const words=target.split(/\s+/).filter(w=>w.length>2);if(!words.length)return "Please tell me which memory you want me to forget.";
+const before=memories.length;memories=memories.filter(item=>!words.every(word=>item.toLowerCase().includes(word)));saveMemories();
+return memories.length<before?"I've removed the matching saved memory.":"I couldn't find a saved memory matching that request.";
+}
+
+function answerFromMemory(question){
+const q=question.toLowerCase().replace(/[’']/g,"").replace(/[?!.,]/g," ").replace(/\s+/g," ").trim();
+if(/\b(what|whats|tell me)\b/.test(q)&&/\bmy\b/.test(q)&&/\b(favourite|favorite)\b/.test(q)&&/\b(colou?r)\b/.test(q)){
+const saved=memories.find(x=>/\b(favourite|favorite)\s+colou?r\s+is\b/i.test(x));
+if(saved){const value=saved.match(/\b(?:favourite|favorite)\s+colou?r\s+is\s+(.+)$/i);if(value)return "Your favourite colour is "+value[1].replace(/[.!?]+$/,"")+". 💙"}
+}
+const candidates=memories.filter(item=>{
+const words=item.toLowerCase().replace(/[^\w\s]/g," ").split(/\s+/).filter(w=>w.length>3);
+return words.length&&words.some(word=>q.includes(word));
+});
+return candidates.length===1&&/\b(what|whats|who|when|where|which|tell me)\b/.test(q)?"Here's what I have saved: "+candidates[0]+".":null;
+}
+
+function saveAllChats(){
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));if(!currentUser)setStatus("Powered by AVYRON AI • Chats saved in this browser");return true}
+catch(e){setStatus("Browser storage is full or unavailable. Export important chats.");return false}
+}
+
+function loadAllChats(){
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+if(saved){
+const parsed=JSON.parse(saved);
+if(Array.isArray(parsed))chats=parsed.filter(c=>c&&typeof c.id==="string"&&typeof c.title==="string"&&Array.isArray(c.messages)&&c.messages.every(m=>m&&["user","model"].includes(m.role)&&typeof m.text==="string"));
+}else{
+const old=localStorage.getItem(OLD_STORAGE_KEY);
+if(old){
+const oldMessages=JSON.parse(old);
+if(Array.isArray(oldMessages)&&oldMessages.every(m=>m&&["user","model"].includes(m.role)&&typeof m.text==="string")){
+chats=[{id:createId(),title:"Previous Conversation",messages:oldMessages,updatedAt:Date.now()}];
+localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));localStorage.removeItem(OLD_STORAGE_KEY);
+}
+}
+}
+}catch(e){console.error("Chat loading error",e);chats=[]}
+if(chats.length){activeChatId=chats[0].id;renderEverything()}else{createChat(false)}
+}
+
+function createChat(save=true){
+const chat={id:createId(),title:"New Chat",messages:[],updatedAt:Date.now()};
+chats.unshift(chat);activeChatId=chat.id;
+if(save){saveAllChats();queueChatSync(chat)}
+renderEverything();input.focus();
+}
+
+function renderChatList(){
+chatList.innerHTML="";const term=chatSearch.value.trim().toLowerCase();
+const visible=chats.filter(c=>!term||c.title.toLowerCase().includes(term)||c.messages.some(m=>m.text.toLowerCase().includes(term)));
+if(!visible.length){const empty=document.createElement("div");empty.className="memory-empty";empty.textContent="No matching conversations found.";chatList.appendChild(empty);return}
+visible.forEach(chat=>{
+const item=document.createElement("div");item.className="chat-item";
+const select=document.createElement("button");select.type="button";select.className="chat-select"+(chat.id===activeChatId?" active":"");select.textContent="💬 "+chat.title;select.title=chat.title;
+select.addEventListener("click",()=>{if(!isSending){activeChatId=chat.id;renderEverything()}});
+const rename=document.createElement("button");rename.type="button";rename.className="rename-chat";rename.textContent="✎";rename.title="Rename conversation";
+rename.addEventListener("click",()=>{
+if(isSending)return;const value=prompt("Enter a new name for this conversation:",chat.title);if(value===null)return;
+const title=value.trim().slice(0,120);if(!title){alert("The conversation name cannot be empty.");return}
+chat.title=title;chat.updatedAt=Date.now();saveAllChats();queueChatSync(chat);renderEverything();
+});
+const del=document.createElement("button");del.type="button";del.className="delete-chat";del.textContent="×";del.title="Delete conversation";del.addEventListener("click",()=>deleteChat(chat.id));
+item.append(select,rename,del);chatList.appendChild(item);
+});
+}
+
+function renderEverything(){
+const chat=currentChat();activeChatTitle.textContent=chat?chat.title:"Your conversation";
+renderChatList();renderMessages();renderMemories();
+}
+
+function deleteChat(id){
+if(isSending||!confirm("Delete this conversation permanently?"))return;
+chats=chats.filter(c=>c.id!==id);if(activeChatId===id)activeChatId=chats.length?chats[0].id:null;
+saveAllChats();if(currentUser)queueDeleteChat(id);
+if(!activeChatId){createChat();return}renderEverything();
+}
+
+function exportCurrentChat(){
+const chat=currentChat();if(!chat){alert("There is no conversation to export.");return}
+const lines=["AVYRON AI - "+chat.title,"Exported: "+new Date().toLocaleString(),"","========================================",""];
+if(!chat.messages.length)lines.push("No messages in this conversation yet.");
+else chat.messages.forEach(m=>lines.push((m.role==="user"?"YOU":"AVYRON AI")+":",m.text,"","----------------------------------------",""));
+const blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");
+const name=chat.title.replace(/[^a-z0-9 _-]/gi,"").trim().replace(/\s+/g,"-").slice(0,50)||"AVYRON-chat";
+a.href=url;a.download=name+".txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setStatus("Chat exported successfully");
+}
+
+async function regenerateLastAnswer(button){
+const chat=currentChat();if(isSending||!chat||chat.messages.length<2)return;
+const last=chat.messages[chat.messages.length-1];if(last.role!=="model"||!last.regenerable)return;
+const el=messages.lastElementChild;if(!el||!el.classList.contains("bot"))return;
+const old=last.text;isSending=true;button.disabled=true;button.textContent="Regenerating...";
+input.disabled=sendButton.disabled=newChatButton.disabled=true;
+updateDocumentControls();
+updateResearchControls();
+const copy=el.querySelector(".copy-button");if(copy)copy.disabled=true;
+updateMessage(el,"AVYRON is thinking of another answer...");
+try{
+const data=await callAI(chat.messages.slice(0,-1).slice(-20).map(m=>({role:m.role,text:m.text})));
+if(!data.answer)throw Error("AVYRON returned an empty response.");
+last.text=data.answer;last.regenerable=true;chat.updatedAt=Date.now();updateMessage(el,data.answer);saveAllChats();queueChatSync(chat);button.textContent="↻ Regenerate";
+}catch(e){updateMessage(el,old);setStatus("Regeneration failed. Previous answer kept. "+e.message);button.textContent="↻ Regenerate"}
+finally{
+isSending=false;button.disabled=false;input.disabled=sendButton.disabled=newChatButton.disabled=false;
+if(copy)copy.disabled=false;renderMemories();renderChatList();updateDocumentControls();updateResearchControls();input.focus();
+}
+}
+
+function queueChatSync(chat){
+if(!currentUser||isMergingCloud||!chat)return;
+const snapshot={id:chat.id,title:chat.title.slice(0,120),messages:chat.messages.slice(-200).map(m=>({role:m.role,content:m.text.slice(0,4000)}))};
+syncQueue=syncQueue.then(async()=>{
+if(!authToken)return;await apiRequest("save_chat",snapshot,true);setStatus("✓ Chats saved on this device and synced to your account");
+}).catch(e=>{console.warn("Chat cloud sync failed",e);setStatus("Saved on this device. Cloud sync needs attention: "+e.message)});
+}
+
+function queueDeleteChat(id){
+syncQueue=syncQueue.then(()=>apiRequest("delete_chat",{id},true)).catch(e=>{console.warn(e);setStatus("Deleted locally. Cloud deletion could not be confirmed.")});
+}
+
+function queueMemorySync(){
+if(!currentUser||isMergingCloud)return;
+const snapshot=memories.slice(0,30);
+syncQueue=syncQueue.then(()=>apiRequest("save_memories",{memories:snapshot},true))
+.then(()=>setStatus("✓ Memories synced to your account"))
+.catch(e=>{console.warn("Memory sync failed",e);setStatus("Memories saved on this device. Cloud sync needs attention: "+e.message)});
+}
+
+function normalizeCloudChat(raw){
+const source=raw.chat||raw;const arr=source.messages||[];
+return{id:String(source.id),title:String(source.title||"Conversation").slice(0,120),
+messages:arr.map(m=>({role:m.role==="user"?"user":"model",text:String(m.content??m.text??""),regenerable:m.role!=="user"})).filter(m=>m.text),
+updatedAt:Date.parse(source.updated_at||source.updatedAt||source.created_at||"")||Date.now()};
+}
+
+async function mergeCloudData(){
+if(!currentUser)return;isMergingCloud=true;setStatus("Syncing your chats and memories…");
+try{
+const list=await apiRequest("list_chats",{},true);const cloudRows=list.chats||list.conversations||[];const cloudChats=[];
+for(const row of cloudRows){const id=row.id||row.chat_id;if(!id)continue;const detail=await apiRequest("get_chat",{id},true);cloudChats.push(normalizeCloudChat(detail))}
+const byId=new Map(chats.map(c=>[c.id,c]));
+for(const remote of cloudChats){const local=byId.get(remote.id);if(!local||remote.updatedAt>(local.updatedAt||0))byId.set(remote.id,remote)}
+chats=Array.from(byId.values()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+if(!chats.length)chats=[{id:createId(),title:"New Chat",messages:[],updatedAt:Date.now()}];
+activeChatId=chats[0].id;saveAllChats();
+const localMemories=[...memories];const cloudMem=await apiRequest("list_memories",{},true);
+const remoteMem=(cloudMem.memories||[]).map(m=>typeof m==="string"?m:m.content).filter(x=>typeof x==="string"&&x.trim());
+memories=Array.from(new Map([...remoteMem,...localMemories].map(x=>[x.toLowerCase(),x])).values()).slice(0,30);
+localStorage.setItem(MEMORY_KEY,JSON.stringify(memories));renderEverything();
+isMergingCloud=false;for(const chat of chats)queueChatSync(chat);queueMemorySync();setStatus("✓ Your account data has been synced");
+}catch(e){console.error("Cloud merge error",e);setStatus("Signed in, but cloud sync could not finish: "+e.message+". Your browser data is still saved.")}
+finally{isMergingCloud=false;renderAccount();updateDocumentControls();updateResearchControls()}
+}
+
+function renderAccount(){
+if(currentUser){
+accountLabel.textContent=currentUser.email||"Signed in";accountButton.hidden=true;logoutButton.hidden=false;
+$("memoryNote").textContent="Your memories are saved on this device and synced to your AVYRON account.";
+}else{
+accountLabel.textContent="Guest mode";accountButton.hidden=false;accountButton.textContent="Sign in";logoutButton.hidden=true;
+$("memoryNote").textContent="Guest memories are saved in this browser. Sign in to sync memories across devices.";
+}
+updateDocumentControls();
+updateResearchControls();
+renderSubscriptionStatus();
+}
+  /* PADDLE SANDBOX AND SUBSCRIPTIONS */
+const PADDLE_CLIENT_TOKEN = "test_2346fb09cbf7f759de8f34e10e2";
+
+let paddleReady = false;
+
+let currentSubscription = {
+plan:"free",
+status:"free",
+hasPaidAccess:false
+};
+
+function initializePaddle(){
+if(!window.Paddle){
+$("subscriptionStatus").textContent="Paddle checkout could not load. Refresh the page and try again.";
+return;
+}
+
+try{
+Paddle.Environment.set("sandbox");
+
+Paddle.Initialize({
+token:PADDLE_CLIENT_TOKEN,
+eventCallback:function(event){
+if(event&&event.name==="checkout.completed"){
+setStatus("Checkout completed. Waiting for Paddle to confirm your subscription.");
+$("subscriptionStatus").textContent="Payment completed. Waiting for subscription confirmation from Paddle.";
+
+setTimeout(function(){
+refreshSubscriptionStatus();
+},3000);
+}
+}
+});
+
+paddleReady=true;
+
+}catch(error){
+console.error("Paddle initialization error:",error);
+$("subscriptionStatus").textContent="Paddle checkout could not be initialized.";
+}
+}
+
+function renderSubscriptionStatus(){
+const status=$("subscriptionStatus");
+if(!status)return;
+
+if(!currentUser){
+status.textContent="Sign in to view your current subscription and choose a plan.";
+return;
+}
+
+const planNames={
+free:"Free",
+plus:"AVYRON Plus",
+pro:"AVYRON Pro",
+business:"AVYRON Business"
+};
+
+const plan=String(currentSubscription.plan||"free").toLowerCase();
+const subscriptionStatus=String(currentSubscription.status||"free").toLowerCase();
+const name=planNames[plan]||"Free";
+
+status.textContent=
+"Your plan: "+name+
+" | Subscription status: "+subscriptionStatus+
+" | Paid access: "+
+(currentSubscription.hasPaidAccess?"Active":"Not active");
+}
+
+async function refreshSubscriptionStatus(){
+if(!authToken||!currentUser){
+currentSubscription={
+plan:"free",
+status:"free",
+hasPaidAccess:false
+};
+renderSubscriptionStatus();
+return;
+}
+
+const refreshButton=$("refreshSubscription");
+
+if(refreshButton){
+refreshButton.disabled=true;
+refreshButton.textContent="Refreshing...";
+}
+
+try{
+const data=await apiRequest("get_subscription",{},true);
+const subscription=data.subscription||data;
+
+currentSubscription={
+plan:subscription.plan||data.plan||"free",
+status:subscription.status||data.status||"free",
+hasPaidAccess:Boolean(
+subscription.hasPaidAccess!==undefined
+?subscription.hasPaidAccess
+:data.hasPaidAccess
+)
+};
+
+renderSubscriptionStatus();
+
+}catch(error){
+console.error("Subscription refresh error:",error);
+$("subscriptionStatus").textContent="Could not retrieve subscription status. Please try again.";
+
+}finally{
+if(refreshButton){
+refreshButton.disabled=false;
+refreshButton.textContent="Refresh Subscription Status";
+}
+}
+}
+
+async function startPaddleCheckout(plan){
+if(!authToken||!currentUser){
+setStatus("Please sign in before choosing a subscription.");
+openAuth("login");
+return;
+}
+
+if(!["plus","pro","business"].includes(plan)){
+setStatus("Invalid subscription plan.");
+return;
+}
+
+if(!paddleReady||!window.Paddle){
+setStatus("Paddle checkout is not ready. Refresh the page and try again.");
+return;
+}
+
+const buttons=document.querySelectorAll(".plan-button");
+buttons.forEach(button=>{button.disabled=true});
+
+try{
+setStatus("Preparing your secure Paddle checkout...");
+
+const data=await apiRequest("create_checkout",{plan:plan},true);
+
+if(!data.transactionId){
+throw new Error("The server did not return a Paddle transaction ID.");
+}
+
+Paddle.Checkout.open({
+transactionId:data.transactionId
+});
+
+setStatus("Paddle checkout opened. Complete the payment to subscribe.");
+
+}catch(error){
+console.error("Paddle checkout error:",error);
+setStatus("Could not start checkout: "+error.message);
+
+}finally{
+buttons.forEach(button=>{button.disabled=false});
+}
+}
+
+/* AUTHENTICATION */
 function openAuth(mode="login"){
-authMode=mode;$("authTitle").textContent=mode==="register"?"Create your AVYRON account":"Sign in to AVYRON";
+authMode=mode;
+
+$("authTitle").textContent=mode==="register"?"Create your AVYRON account":"Sign in to AVYRON";
 $("authSubmit").textContent=mode==="register"?"Create account":"Sign in";
 $("authSwitch").textContent=mode==="register"?"I already have an account":"Create a new account";
 $("authPassword").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");
-$("authError").textContent="";$("authBackdrop").classList.add("open");$("authEmail").focus();
+$("authError").textContent="";
+$("authBackdrop").classList.add("open");
+$("authEmail").focus();
 }
 
 function closeAuth(){
-$("authBackdrop").classList.remove("open");$("authForm").reset();$("authError").textContent="";
+$("authBackdrop").classList.remove("open");
+$("authForm").reset();
+$("authError").textContent="";
 }
 
 async function handleAuth(event){
-event.preventDefault();const email=$("authEmail").value.trim().toLowerCase();const password=$("authPassword").value;
-if(!email||password.length<10){$("authError").textContent="Enter a valid email and a password of at least 10 characters.";return}
-const submit=$("authSubmit");submit.disabled=true;submit.textContent=authMode==="register"?"Creating…":"Signing in…";$("authError").textContent="";
+event.preventDefault();
+
+const email=$("authEmail").value.trim().toLowerCase();
+const password=$("authPassword").value;
+
+if(!email||password.length<10){
+$("authError").textContent="Enter a valid email and a password of at least 10 characters.";
+return;
+}
+
+const submit=$("authSubmit");
+submit.disabled=true;
+submit.textContent=authMode==="register"?"Creating…":"Signing in…";
+$("authError").textContent="";
+
 try{
-const data=await apiRequest(authMode,{email,password},false);if(!data.token)throw Error("The server did not return a login token.");
-authToken=data.token;localStorage.setItem(AUTH_KEY,authToken);currentUser=data.user||{email};closeAuth();renderAccount();await mergeCloudData();
-}catch(e){$("authError").textContent=e.message||"Could not complete sign in."}
-finally{submit.disabled=false;submit.textContent=authMode==="register"?"Create account":"Sign in"}
+const data=await apiRequest(authMode,{email,password},false);
+
+if(!data.token)throw Error("The server did not return a login token.");
+
+authToken=data.token;
+localStorage.setItem(AUTH_KEY,authToken);
+currentUser=data.user||{email};
+
+closeAuth();
+renderAccount();
+
+await mergeCloudData();
+await refreshSubscriptionStatus();
+
+}catch(e){
+$("authError").textContent=e.message||"Could not complete sign in.";
+
+}finally{
+submit.disabled=false;
+submit.textContent=authMode==="register"?"Create account":"Sign in";
+}
 }
 
 async function logout(){
 if(!confirm("Log out of AVYRON AI? Your local chats will remain in this browser."))return;
-try{if(authToken)await apiRequest("logout",{},true)}catch(e){console.warn("Logout request failed",e)}
-authToken="";currentUser=null;localStorage.removeItem(AUTH_KEY);clearActiveDocument();renderAccount();
+
+try{
+if(authToken)await apiRequest("logout",{},true);
+}catch(e){
+console.warn("Logout request failed",e);
+}
+
+authToken="";
+currentUser=null;
+localStorage.removeItem(AUTH_KEY);
+
+clearActiveDocument();
+
+currentSubscription={
+plan:"free",
+status:"free",
+hasPaidAccess:false
+};
+
+renderAccount();
+renderSubscriptionStatus();
+
 setResearchStatus("Please sign in to use Live Web Research.");
 setStatus("You are now using AVYRON as a guest. Your browser chats remain saved.");
 }
 
 async function restoreSession(){
-if(!authToken){renderAccount();return}
+if(!authToken){
+renderAccount();
+return;
+}
+
 try{
-const data=await apiRequest("me",{},true);currentUser=data.user||data;renderAccount();await mergeCloudData();
+const data=await apiRequest("me",{},true);
+
+currentUser=data.user||data;
+
+renderAccount();
+
+await mergeCloudData();
+await refreshSubscriptionStatus();
+
 }catch(e){
-console.warn("Session expired or invalid",e);authToken="";currentUser=null;localStorage.removeItem(AUTH_KEY);renderAccount();
+console.warn("Session expired or invalid",e);
+
+authToken="";
+currentUser=null;
+localStorage.removeItem(AUTH_KEY);
+
+currentSubscription={
+plan:"free",
+status:"free",
+hasPaidAccess:false
+};
+
+renderAccount();
+
 setStatus("Your sign-in session expired. Your local chats are still available.");
 }
 }
 
 /* BUTTON EVENTS */
-newChatButton.addEventListener("click",()=>{if(!isSending)createChat()});
-generateImageButton.addEventListener("click",()=>generateImage(input.value));
+
+/* SUBSCRIPTION EVENTS */
+document.querySelectorAll(".plan-button").forEach(button=>{
+button.addEventListener("click",function(){
+startPaddleCheckout(this.dataset.plan);
+});
+});
+
+$("refreshSubscription").addEventListener("click",function(){
+refreshSubscriptionStatus();
+});
+
+/* CHAT EVENTS */
+newChatButton.addEventListener("click",()=>{
+if(!isSending)createChat();
+});
+
+generateImageButton.addEventListener("click",()=>{
+generateImage(input.value);
+});
+
 chatSearch.addEventListener("input",renderChatList);
 exportChatButton.addEventListener("click",exportCurrentChat);
 
+/* DOCUMENT INTELLIGENCE EVENTS */
 $("pdfFile").addEventListener("change",handlePdfUpload);
+
 $("clearDocument").addEventListener("click",()=>{
 if(isSending||isExtractingDocument)return;
 clearActiveDocument();
 });
-$("askDocument").addEventListener("click",()=>analyzeDocument($("documentQuestion").value));
-$("documentQuestion").addEventListener("keydown",event=>{
-if(event.key==="Enter"){event.preventDefault();analyzeDocument($("documentQuestion").value)}
+
+$("askDocument").addEventListener("click",()=>{
+analyzeDocument($("documentQuestion").value);
 });
-$("summarizeDocument").addEventListener("click",()=>analyzeDocument("Please provide a clear, well-organised summary of this document. Cover its main purpose, important sections, major findings and conclusions. Do not invent information."));
-$("keyPointsDocument").addEventListener("click",()=>analyzeDocument("Identify and list the most important key points, facts, findings, dates, figures and conclusions in this document. Organise them clearly."));
-$("explainDocument").addEventListener("click",()=>analyzeDocument("Explain this document in simple, clear English. Describe its purpose, important sections and any difficult terms."));
+
+$("documentQuestion").addEventListener("keydown",event=>{
+if(event.key==="Enter"){
+event.preventDefault();
+analyzeDocument($("documentQuestion").value);
+}
+});
+
+$("summarizeDocument").addEventListener("click",()=>{
+analyzeDocument("Please provide a clear, well-organised summary of this document. Cover its main purpose, important sections, major findings and conclusions. Do not invent information.");
+});
+
+$("keyPointsDocument").addEventListener("click",()=>{
+analyzeDocument("Identify and list the most important key points, facts, findings, dates, figures and conclusions in this document. Organise them clearly.");
+});
+
+$("explainDocument").addEventListener("click",()=>{
+analyzeDocument("Explain this document in simple, clear English. Describe its purpose, important sections and any difficult terms.");
+});
 
 /* LIVE WEB RESEARCH EVENTS */
 $("researchButton").addEventListener("click",runWebResearch);
+
 $("researchQuestion").addEventListener("keydown",event=>{
 if(event.key==="Enter"){
 event.preventDefault();
@@ -1132,71 +2523,189 @@ runWebResearch();
 }
 });
 
+/* MEMORY EVENTS */
 clearMemoriesButton.addEventListener("click",()=>{
 if(isSending||!memories.length)return;
-if(confirm("Delete all saved memories? Your chat history will remain.")){memories=[];saveMemories()}
+
+if(confirm("Delete all saved memories? Your chat history will remain.")){
+memories=[];
+saveMemories();
+}
 });
 
-accountButton.addEventListener("click",()=>openAuth("login"));
+/* ACCOUNT EVENTS */
+accountButton.addEventListener("click",()=>{
+openAuth("login");
+});
+
 logoutButton.addEventListener("click",logout);
-$("authSwitch").addEventListener("click",()=>openAuth(authMode==="login"?"register":"login"));
+
+$("authSwitch").addEventListener("click",()=>{
+openAuth(authMode==="login"?"register":"login");
+});
+
 $("closeAuth").addEventListener("click",closeAuth);
 $("cancelAuth").addEventListener("click",closeAuth);
-$("authBackdrop").addEventListener("click",e=>{if(e.target===$("authBackdrop"))closeAuth()});
+
+$("authBackdrop").addEventListener("click",event=>{
+if(event.target===$("authBackdrop"))closeAuth();
+});
+
 $("authForm").addEventListener("submit",handleAuth);
 
 /* NORMAL CHAT SUBMISSION */
 form.addEventListener("submit",async event=>{
 event.preventDefault();
+
 const question=input.value.trim();
+
 if(!question||isSending)return;
 
 const imagePrompt=detectImageRequest(question);
+
 if(imagePrompt){
 input.value="";
+
 const chat=currentChat();
+
 if(chat){
 chat.messages.push({role:"user",text:question});
-if(chat.title==="New Chat")chat.title=question.length>30?question.slice(0,30)+"...":question;
-chat.updatedAt=Date.now();saveAllChats();renderEverything();queueChatSync(chat);
+
+if(chat.title==="New Chat"){
+chat.title=question.length>30?question.slice(0,30)+"...":question;
 }
+
+chat.updatedAt=Date.now();
+saveAllChats();
+renderEverything();
+queueChatSync(chat);
+}
+
 await generateImage(imagePrompt);
 return;
 }
 
-const chat=currentChat();if(!chat)return;
-isSending=true;chat.messages.push({role:"user",text:question});
-if(chat.title==="New Chat")chat.title=question.length>30?question.slice(0,30)+"...":question;
-chat.updatedAt=Date.now();saveAllChats();renderEverything();input.value="";
+const chat=currentChat();
+if(!chat)return;
+
+isSending=true;
+
+chat.messages.push({role:"user",text:question});
+
+if(chat.title==="New Chat"){
+chat.title=question.length>30?question.slice(0,30)+"...":question;
+}
+
+chat.updatedAt=Date.now();
+
+saveAllChats();
+renderEverything();
+input.value="";
+
 input.disabled=sendButton.disabled=newChatButton.disabled=clearMemoriesButton.disabled=true;
-generateImageButton.disabled=true;sendButton.textContent="Thinking…";
+
+generateImageButton.disabled=true;
+sendButton.textContent="Thinking…";
+
 updateDocumentControls();
 updateResearchControls();
+
 const loading=addMessage("AVYRON is thinking…","bot");
 
 try{
 const remembered=rememberFact(question);
+
 const forgotten=remembered===null?forgetFact(question):null;
-let answer=remembered!==null?"I'll remember that: "+remembered+".":forgotten!==null?forgotten:answerFromMemory(question);
+
+let answer=
+remembered!==null
+?"I'll remember that: "+remembered+"."
+:forgotten!==null
+?forgotten
+:answerFromMemory(question);
+
 if(answer!==null){
-updateMessage(loading,answer);chat.messages.push({role:"model",text:answer});chat.updatedAt=Date.now();saveAllChats();queueChatSync(chat);
+
+updateMessage(loading,answer);
+
+chat.messages.push({
+role:"model",
+text:answer
+});
+
+chat.updatedAt=Date.now();
+
+saveAllChats();
+queueChatSync(chat);
+
 }else{
-const data=await callAI(chat.messages.slice(-20).map(m=>({role:m.role,text:m.text})));
+
+const data=await callAI(
+chat.messages.slice(-20).map(m=>({
+role:m.role,
+text:m.text
+}))
+);
+
 if(!data.answer)throw Error("AVYRON returned an empty response.");
-updateMessage(loading,data.answer);chat.messages.push({role:"model",text:data.answer,regenerable:true});
-addRegenerateButton(loading);chat.updatedAt=Date.now();saveAllChats();queueChatSync(chat);
-if(autoMemoryEnabled&&!/^\s*(?:please\s+)?(?:forget|delete|remove|clear)\b/i.test(question))await extractAutomaticMemories(question,data.answer);
+
+updateMessage(loading,data.answer);
+
+chat.messages.push({
+role:"model",
+text:data.answer,
+regenerable:true
+});
+
+addRegenerateButton(loading);
+
+chat.updatedAt=Date.now();
+
+saveAllChats();
+queueChatSync(chat);
+
+if(
+autoMemoryEnabled&&
+!/^\s*(?:please\s+)?(?:forget|delete|remove|clear)\b/i.test(question)
+){
+await extractAutomaticMemories(question,data.answer);
 }
+}
+
 }catch(error){
-console.error("AVYRON error",error);updateMessage(loading,"Sorry, I couldn't complete that request. Please try again. ("+error.message+")");
+
+console.error("AVYRON error",error);
+
+updateMessage(
+loading,
+"Sorry, I couldn't complete that request. Please try again. ("+error.message+")"
+);
+
 }finally{
-isSending=false;input.disabled=sendButton.disabled=newChatButton.disabled=false;
-generateImageButton.disabled=false;clearMemoriesButton.disabled=memories.length===0;
-sendButton.textContent="Send";renderMemories();renderChatList();updateDocumentControls();updateResearchControls();input.focus();messages.scrollTop=messages.scrollHeight;
+
+isSending=false;
+
+input.disabled=sendButton.disabled=newChatButton.disabled=false;
+
+generateImageButton.disabled=false;
+clearMemoriesButton.disabled=memories.length===0;
+
+sendButton.textContent="Send";
+
+renderMemories();
+renderChatList();
+
+updateDocumentControls();
+updateResearchControls();
+
+input.focus();
+messages.scrollTop=messages.scrollHeight;
 }
 });
 
 /* START AVYRON */
+initializePaddle();
+
 loadAutoMemorySetting();
 loadMemories();
 loadAllChats();
@@ -1204,6 +2713,7 @@ renderAccount();
 restoreSession();
 clearActiveDocument();
 setResearchStatus("Sign in to use Live Web Research.");
+
 </script>
 </body>
 </html>
