@@ -1,1 +1,147 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AVYRON AI | Intelligence Without Boundaries</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #f5f7ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 20px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #26314b;
+    }
+    .logo { font-size: 25px; font-weight: bold; letter-spacing: 2px; }
+    .logo span { color: #65a8ff; }
+    .status { color: #9caecc; font-size: 13px; }
+    main {
+      width: min(850px, 92%);
+      margin: auto;
+      padding: 55px 0;
+      text-align: center;
+    }
+    .orb {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #367cf6, #9c65ef);
+      box-shadow: 0 0 45px #3979e866;
+    }
+    h1 { font-size: clamp(32px, 7vw, 52px); margin: 0 0 14px; }
+    h1 span { color: #75aaff; }
+    .intro { color: #aab7d0; line-height: 1.7; }
+    .chat {
+      margin-top: 38px;
+      background: #151e33;
+      border: 1px solid #2b3855;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: left;
+    }
+    #messages { min-height: 100px; max-height: 330px; overflow-y: auto; }
+    .message {
+      padding: 13px 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .bot { background: #202d48; }
+    .user { background: #244d86; margin-left: 15%; }
+    .input-row { display: flex; gap: 10px; margin-top: 15px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #354563;
+      background: #0d1528;
+      color: white;
+      outline: none;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 0 22px;
+      color: white;
+      background: #367cf6;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover { background: #5791ff; }
+    .notice { color: #8292ae; font-size: 12px; text-align: center; margin-top: 15px; }
+    footer { padding: 22px; text-align: center; color: #8292ae; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">AVYRON<span> AI</span></div>
+    <div class="status">● Your AI journey starts here</div>
+  </header>
+
+  <main>
+    <div class="orb"></div>
+    <h1>Meet <span>AVYRON AI</span></h1>
+    <p class="intro">
+      Intelligence Without Boundaries.<br>
+      Ask questions, explore ideas and discover new possibilities.
+    </p>
+
+    <section class="chat">
+      <div id="messages">
+        <div class="message bot">
+          Hello! I'm AVYRON AI. Welcome to our first version.
+          What would you like to explore today?
+        </div>
+      </div>
+      <form class="input-row" id="chatForm">
+        <input id="question" placeholder="Ask AVYRON anything..." autocomplete="off" required>
+        <button type="submit">Send</button>
+      </form>
+      <p class="notice">Early preview — AI responses are not connected yet.</p>
+    </section>
+  </main>
+
+  <footer>© 2026 AVYRON AI. Built with ambition.</footer>
+
+  <script>
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("question");
+    const messages = document.getElementById("messages");
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question) return;
+
+      const userMessage = document.createElement("div");
+      userMessage.className = "message user";
+      userMessage.textContent = question;
+      messages.appendChild(userMessage);
+
+      const reply = document.createElement("div");
+      reply.className = "message bot";
+      reply.textContent =
+        "Thanks for trying AVYRON AI! Our conversational AI engine is still under development. Soon, I'll be able to answer your questions.";
+      messages.appendChild(reply);
+
+      input.value = "";
+      messages.scrollTop = messages.scrollHeight;
+    });
+  </script>
+</body>
+</html>
+
