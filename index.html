@@ -393,7 +393,6 @@ let voiceHardStopTimer=null;
 let voicePlayback=null;
 let voiceObjectUrl=null;
 let voiceProcessing=false;
-  let voiceReplyToSpeak="";
 
 function setVoiceStatus(message,type=""){
 voiceStatus.textContent=message;
@@ -1856,6 +1855,7 @@ else startVoiceMode();
 stopVoiceButton.addEventListener("click",stopVoiceMode);
 
 /* NORMAL CHAT SUBMISSION */
+  let voiceReplyToSpeak = "";
 form.addEventListener("submit",async event=>{
 event.preventDefault();
 
