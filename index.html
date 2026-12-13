@@ -302,7 +302,7 @@ header{padding:14px 4%}
 
 <div id="messages" aria-live="polite"></div>
 <form class="input-row" id="chatForm">
-<input id="question" type="text" placeholder="Ask AVYRON anything..." autocomplete="off" maxlength="4000" required>
+<input id="question" type="text" placeholder="Ask AVYRON anything..." autocomplete="off" maxlength="40000" required>
 <button type="submit" id="sendButton">Send</button>
 <button type="button" id="generateImageButton">🎨 Generate Image</button>
 </form>
@@ -629,6 +629,12 @@ let data;
 try{data=await response.json()}catch(_){throw new Error("The server returned an unreadable response.")}
 if(!response.ok)throw new Error(data.error||("Request failed ("+response.status+")"));
 return data;
+}
+
+function buildAIHistory(sourceMessages){
+const history=sourceMessages.slice(-20).map(m=>({role:m.role,text:m.text}));
+while(history.length&&history[0].role!=="user")history.shift();
+return history;
 }
 
 async function callAI(messageList){
@@ -1194,6 +1200,15 @@ const content=el.querySelector(".message-content");
 if(content){el.dataset.copyText=text;displayMarkdown(content,text)}
 }
 
+function addIncompleteNotice(el){
+if(!el||el.querySelector(".incomplete-notice"))return;
+const notice=document.createElement("div");
+notice.className="incomplete-notice";
+notice.textContent="This response may have reached the AI output limit. Ask AVYRON to continue from where it stopped.";
+notice.style.cssText="margin-top:10px;padding:9px 11px;border-left:3px solid #d69e36;background:rgba(214,158,54,.10);border-radius:6px;font-size:.9em;";
+el.querySelector(".message-content")?.after(notice);
+}
+
 function addRegenerateButton(el){
 const actions=el.querySelector(".message-actions");
 if(!actions||actions.querySelector(".regenerate-button"))return;
@@ -1395,9 +1410,10 @@ updateResearchControls();
 const copy=el.querySelector(".copy-button");if(copy)copy.disabled=true;
 updateMessage(el,"AVYRON is thinking of another answer...");
 try{
-const data=await callAI(chat.messages.slice(0,-1).slice(-20).map(m=>({role:m.role,text:m.text})));
+const data=await callAI(buildAIHistory(chat.messages.slice(0,-1)));
 if(!data.answer)throw Error("AVYRON returned an empty response.");
-last.text=data.answer;last.regenerable=true;chat.updatedAt=Date.now();updateMessage(el,data.answer);saveAllChats();queueChatSync(chat);button.textContent="↻ Regenerate";
+last.text=data.answer;
+if(data.incomplete)addIncompleteNotice(el);last.regenerable=true;chat.updatedAt=Date.now();updateMessage(el,data.answer);saveAllChats();queueChatSync(chat);button.textContent="↻ Regenerate";
 }catch(e){updateMessage(el,old);setStatus("Regeneration failed. Previous answer kept. "+e.message);button.textContent="↻ Regenerate"}
 finally{
 isSending=false;button.disabled=false;input.disabled=sendButton.disabled=newChatButton.disabled=false;
@@ -1407,7 +1423,7 @@ if(copy)copy.disabled=false;renderMemories();renderChatList();updateDocumentCont
 
 function queueChatSync(chat){
 if(!currentUser||isMergingCloud||!chat)return;
-const snapshot={id:chat.id,title:chat.title.slice(0,120),messages:chat.messages.slice(-200).map(m=>({role:m.role,content:m.text.slice(0,4000)}))};
+const snapshot={id:chat.id,title:chat.title.slice(0,120),messages:chat.messages.slice(-200).map(m=>({role:m.role,content:m.text.slice(0,40000)}))};
 syncQueue=syncQueue.then(async()=>{
 if(!authToken)return;await apiRequest("save_chat",snapshot,true);setStatus("✓ Chats saved on this device and synced to your account");
 }).catch(e=>{console.warn("Chat cloud sync failed",e);setStatus("Saved on this device. Cloud sync needs attention: "+e.message)});
@@ -1946,16 +1962,14 @@ queueChatSync(chat);
 }else{
 
 const data=await callAI(
-chat.messages.slice(-20).map(m=>({
-role:m.role,
-text:m.text
-}))
+buildAIHistory(chat.messages)
 );
 
 if(!data.answer)throw Error("AVYRON returned an empty response.");
 
 voiceReplyToSpeak=data.answer;
 updateMessage(loading,data.answer);
+if(data.incomplete)addIncompleteNotice(loading);
 
 chat.messages.push({
 role:"model",
