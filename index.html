@@ -331,6 +331,10 @@ const MAX_PDF_BYTES=10*1024*1024;
 const $=id=>document.getElementById(id);
 const form=$("chatForm"),input=$("question"),messages=$("messages"),sendButton=$("sendButton"),newChatButton=$("newChat"),chatList=$("chatList"),chatSearch=$("chatSearch"),memoryList=$("memoryList"),clearMemoriesButton=$("clearMemories"),saveStatus=$("saveStatus"),activeChatTitle=$("activeChatTitle"),exportChatButton=$("exportChat"),accountButton=$("accountButton"),logoutButton=$("logoutButton"),accountLabel=$("accountLabel"),generateImageButton=$("generateImageButton");
 
+/* Keep the main chat question box empty after a page load or browser restore. */
+input.value="";
+window.addEventListener("pageshow",function(){input.value="";});
+
 let chats=[],memories=[],activeChatId=null,isSending=false,authToken=localStorage.getItem(AUTH_KEY)||"",currentUser=null,authMode="login",syncQueue=Promise.resolve(),isMergingCloud=false,autoMemoryEnabled=localStorage.getItem(AUTO_MEMORY_KEY)!=="false";
 let activeDocument=null;
 let isExtractingDocument=false;
@@ -987,6 +991,7 @@ if(chats.length){activeChatId=chats[0].id;renderEverything()}else{createChat(fal
 function createChat(save=true){
 const chat={id:createId(),title:"New Chat",messages:[],updatedAt:Date.now()};
 chats.unshift(chat);activeChatId=chat.id;
+input.value="";
 if(save){saveAllChats();queueChatSync(chat)}
 renderEverything();input.focus();
 }
@@ -1341,6 +1346,7 @@ console.warn("Logout request failed",e);
 authToken="";
 currentUser=null;
 localStorage.removeItem(AUTH_KEY);
+input.value="";
 
 clearActiveDocument();
 
