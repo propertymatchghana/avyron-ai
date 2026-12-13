@@ -1221,22 +1221,22 @@ const blocks=documentBlocks(markdown);if(!blocks.length)throw Error('There is no
 const filename=safeDocumentFilename(markdown);
 if(format==='pdf'){
 const JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw Error('The PDF document library did not load. Check your internet connection and refresh AVYRON.');
-const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});const pageWidth=210,pageHeight=297,left=20,right=20;let y=22;
+const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});const pageWidth=210,pageHeight=297,left=18,right=18,top=16,bottom=13;let y=top;
 pdf.setProperties({title:filename.replace(/-/g,' '),author:'AVYRON AI',subject:'Document generated with AVYRON AI'});
-const ensureSpace=height=>{if(y+height>pageHeight-18){pdf.addPage();y=22;}};
-const addText=(text,size,bold=false,indent=0,color=[38,48,66])=>{
-pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);
-const width=pageWidth-left-right-indent;const lines=pdf.splitTextToSize(text,width);const lineHeight=size*0.46;
-for(const line of lines){ensureSpace(lineHeight);pdf.text(line,left+indent,y);y+=lineHeight;}y+=1.5;
-};
-for(const block of blocks){
-if(block.type==='rule'){ensureSpace(5);pdf.setDrawColor(205,214,226);pdf.line(left,y,pageWidth-right,y);y+=5;continue;}
-if(block.type==='h1'){y+=2;addText(block.text,17,true,0,[25,48,82]);y+=1;}
-else if(block.type==='h2'){y+=2;addText(block.text,13,true,0,[35,65,105]);y+=1;}
-else if(block.type==='h3'){y+=1;addText(block.text,11.5,true,0,[45,65,90]);}
-else if(block.type==='bullet'){addText('-  '+block.text,10,false,3,[45,52,65]);}
-else if(block.type==='number'){addText(block.text,10,false,3,[45,52,65]);}
-else{addText(block.text,10,!!block.strong,0,[45,52,65]);}
+const styleFor=block=>{if(block.type==='h1')return{size:15,bold:true,indent:0,color:[25,48,82],before:1.5,after:1.2};if(block.type==='h2')return{size:11.5,bold:true,indent:0,color:[35,65,105],before:1.2,after:0.8};if(block.type==='h3')return{size:10.2,bold:true,indent:0,color:[45,65,90],before:0.8,after:0.6};if(block.type==='bullet'||block.type==='number')return{size:8.8,bold:false,indent:3,color:[45,52,65],before:0,after:0.45};return{size:8.8,bold:!!block.strong,indent:0,color:[45,52,65],before:0,after:0.7};};
+const getLines=(text,style)=>{pdf.setFont('helvetica',style.bold?'bold':'normal');pdf.setFontSize(style.size);return pdf.splitTextToSize(text,pageWidth-left-right-style.indent);};
+const blockHeight=(block)=>{if(block.type==='rule')return 3.5;const st=styleFor(block);return st.before+getLines(block.type==='bullet'?'-  '+block.text:block.text,st).length*st.size*0.40+st.after;};
+const nextPage=()=>{pdf.addPage();y=top;};
+for(let i=0;i<blocks.length;i++){
+ const block=blocks[i];
+ if(block.type==='rule'){if(y+3.5>pageHeight-bottom)nextPage();pdf.setDrawColor(205,214,226);pdf.line(left,y,pageWidth-right,y);y+=3.5;continue;}
+ const st=styleFor(block);const text=block.type==='bullet'?'-  '+block.text:block.text;const lines=getLines(text,st);const lineHeight=st.size*0.40;const ownHeight=st.before+lines.length*lineHeight+st.after;
+ // Keep headings with the following block so a heading is never stranded at a page bottom.
+ const following=blocks[i+1];const keepHeight=(block.type==='h1'||block.type==='h2'||block.type==='h3')&&following?ownHeight+blockHeight(following):ownHeight;
+ if(y+Math.min(keepHeight,pageHeight-top-bottom)>pageHeight-bottom)nextPage();
+ y+=st.before;pdf.setFont('helvetica',st.bold?'bold':'normal');pdf.setFontSize(st.size);pdf.setTextColor(...st.color);
+ for(const line of lines){if(y+lineHeight>pageHeight-bottom){nextPage();pdf.setFont('helvetica',st.bold?'bold':'normal');pdf.setFontSize(st.size);pdf.setTextColor(...st.color);}pdf.text(line,left+st.indent,y);y+=lineHeight;}
+ y+=st.after;
 }
 pdf.save(filename+'.pdf');
 }else if(format==='docx'){
