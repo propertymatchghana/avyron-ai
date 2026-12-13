@@ -72,6 +72,9 @@ h1{font-size:clamp(28px,5vw,45px);margin:0 0 12px}
 .message-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
 .copy-button{padding:7px 13px;background:#293b5b;color:#d6e4ff;border:1px solid #405477;border-radius:7px;font-size:12px;font-weight:normal}
 .regenerate-button{background:#293b5b}
+.document-button{background:#1d695e;border:1px solid #328f80;color:#e1fff8}
+.document-button:hover{background:#258777}
+.document-button:disabled{opacity:.55;cursor:wait}
 .input-row{display:flex;gap:10px;margin-top:15px}
 input{min-width:0;padding:14px;border-radius:10px;border:1px solid #354563;background:#0d1528;color:white;outline:none;font-size:15px}
 .input-row input{flex:1}
@@ -191,6 +194,8 @@ header{padding:14px 4%}
 .document-panel,.research-panel{padding:12px}
 }
 </style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 </head>
 <body>
 <header>
@@ -1167,6 +1172,65 @@ input.focus();
 }
 
 /* MESSAGE UTILITIES */
+function cleanDocumentText(value){
+return String(value||"")
+.replace(/```[\s\S]*?```/g, block=>block.replace(/^```[^\n]*\n?/,'').replace(/```$/,'').trim())
+.replace(/`([^`]+)`/g,'$1')
+.replace(/\*\*(.*?)\*\*/g,'$1')
+.replace(/\*(.*?)\*/g,'$1')
+.replace(/__(.*?)__/g,'$1')
+.replace(/~~(.*?)~~/g,'$1')
+.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'$1 ($2)')
+.replace(/^\s*>\s?/gm,'')
+.replace(/\r/g,'');
+}
+function documentBlocks(markdown){
+const lines=cleanDocumentText(markdown).split('\n');
+const blocks=[];let paragraph=[];
+const flush=()=>{if(paragraph.length){blocks.push({type:'p',text:paragraph.join(' ').trim()});paragraph=[];}};
+for(const raw of lines){const line=raw.trim();if(!line){flush();continue;}
+if(/^[-*_]{3,}$/.test(line)){flush();continue;}
+const heading=line.match(/^(#{1,3})\s+(.+)$/);
+if(heading){flush();blocks.push({type:'h'+heading[1].length,text:heading[2]});continue;}
+const bullet=line.match(/^[-*+]\s+(.+)$/);
+if(bullet){flush();blocks.push({type:'bullet',text:bullet[1]});continue;}
+const numbered=line.match(/^\d+[.)]\s+(.+)$/);
+if(numbered){flush();blocks.push({type:'number',text:line});continue;}
+paragraph.push(line);
+}
+flush();return blocks;
+}
+function safeDocumentFilename(markdown){
+const first=String(markdown||'').split('\n').map(x=>x.replace(/^#+\s*/,'').trim()).find(Boolean)||'AVYRON Document';
+return first.replace(/[^a-z0-9 _-]/gi,'').trim().replace(/\s+/g,'-').slice(0,55)||'AVYRON-Document';
+}
+function downloadBlob(blob,filename){
+const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function exportAssistantDocument(markdown,format,button){
+const original=button.textContent;button.disabled=true;button.textContent='Preparing…';
+try{
+const blocks=documentBlocks(markdown);if(!blocks.length)throw Error('There is no document text to export.');
+const filename=safeDocumentFilename(markdown);
+if(format==='pdf'){
+const JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw Error('The PDF document library did not load. Check your internet connection and refresh AVYRON.');
+const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});const pageWidth=210,pageHeight=297,left=20,right=20;let y=20;
+pdf.setProperties({title:filename.replace(/-/g,' '),author:'AVYRON AI',subject:'Document generated with AVYRON AI'});
+const addText=(text,size,bold,indent=0)=>{pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);const width=pageWidth-left-right-indent;const lines=pdf.splitTextToSize(text,width);const lineHeight=size*0.48;for(const line of lines){if(y+lineHeight>pageHeight-18){pdf.addPage();y=20;}pdf.text(line,left+indent,y);y+=lineHeight;}y+=2;};
+for(const block of blocks){if(block.type==='h1'){y+=2;addText(block.text,17,true);y+=1;}else if(block.type==='h2'){y+=2;addText(block.text,14,true);y+=1;}else if(block.type==='h3'){y+=1;addText(block.text,12,true);}else if(block.type==='bullet'){addText('- '+block.text,10,false,3);}else if(block.type==='number'){addText(block.text,10,false,3);}else{addText(block.text,10,false);}}
+pdf.save(filename+'.pdf');
+}else if(format==='docx'){
+const d=window.docx;if(!d||!d.Document||!d.Packer)throw Error('The Word document library did not load. Check your internet connection and refresh AVYRON.');
+const children=[];
+for(const block of blocks){if(block.type==='h1')children.push(new d.Paragraph({text:block.text,heading:d.HeadingLevel.HEADING_1,spacing:{before:260,after:120}}));else if(block.type==='h2')children.push(new d.Paragraph({text:block.text,heading:d.HeadingLevel.HEADING_2,spacing:{before:220,after:100}}));else if(block.type==='h3')children.push(new d.Paragraph({text:block.text,heading:d.HeadingLevel.HEADING_3,spacing:{before:180,after:80}}));else if(block.type==='bullet')children.push(new d.Paragraph({text:block.text,bullet:{indent:360},spacing:{after:70}}));else if(block.type==='number')children.push(new d.Paragraph({text:block.text,spacing:{after:70}}));else children.push(new d.Paragraph({children:[new d.TextRun({text:block.text,size:21})],spacing:{after:130,line:276}}));}
+const doc=new d.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,right:1134,bottom:1134,left:1134}}},children}],styles:{default:{document:{run:{font:'Arial',size:21}}}}});
+const blob=await d.Packer.toBlob(doc);downloadBlob(blob,filename+'.docx');
+}else{throw Error('Unsupported document format.');}
+button.textContent='✓ Downloaded';
+}catch(error){console.error('Document export error:',error);alert(error.message||'Could not create the document. Please try again.');button.textContent=original;
+}finally{button.disabled=false;if(button.textContent==='✓ Downloaded')setTimeout(()=>button.textContent=original,2200);}
+}
+
 function copyMessage(text,button){
 const copy=async()=>{
 try{
@@ -1186,18 +1250,22 @@ function addMessage(text,type){
 const el=document.createElement("div");el.className="message "+type;
 const content=document.createElement("div");content.className="message-content";
 if(type==="bot"){
-displayMarkdown(content,text);el.dataset.copyText=text;
+displayMarkdown(content,text);el.dataset.copyText=text;el.dataset.exportText=text;
 const actions=document.createElement("div");actions.className="message-actions";
 const copy=document.createElement("button");copy.type="button";copy.className="copy-button";copy.textContent="📋 Copy";
 copy.addEventListener("click",()=>copyMessage(el.dataset.copyText||"",copy));
-actions.appendChild(copy);el.append(content,actions);
+const pdf=document.createElement("button");pdf.type="button";pdf.className="copy-button document-button";pdf.textContent="↓ PDF";pdf.title="Download this answer as an A4 PDF";
+pdf.addEventListener("click",()=>exportAssistantDocument(el.dataset.exportText||"","pdf",pdf));
+const docx=document.createElement("button");docx.type="button";docx.className="copy-button document-button";docx.textContent="↓ Word";docx.title="Download this answer as an editable Word document";
+docx.addEventListener("click",()=>exportAssistantDocument(el.dataset.exportText||"","docx",docx));
+actions.append(copy,pdf,docx);el.append(content,actions);
 }else{content.textContent=text;el.appendChild(content)}
 messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;
 }
 
 function updateMessage(el,text){
 const content=el.querySelector(".message-content");
-if(content){el.dataset.copyText=text;displayMarkdown(content,text)}
+if(content){el.dataset.copyText=text;el.dataset.exportText=text;displayMarkdown(content,text)}
 }
 
 function addIncompleteNotice(el){
