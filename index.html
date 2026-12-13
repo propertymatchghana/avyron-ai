@@ -78,6 +78,13 @@ input{min-width:0;padding:14px;border-radius:10px;border:1px solid #354563;backg
 #generateImageButton{background:#8055d9;white-space:nowrap}
 #generateImageButton:hover{background:#996ff0}
 #generateImageButton:disabled{opacity:.6;cursor:wait}
+.voice-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#voiceButton{background:#16856b;white-space:nowrap}
+#voiceButton.active{background:#b34b5e}
+#stopVoiceButton{background:#293b5b;border:1px solid #405477}
+.voice-status{font-size:12px;color:#9eacc5;line-height:1.5;margin:8px 0 0;min-height:18px}
+.voice-status.ready{color:#86d9b0}
+.voice-status.error{color:#ff9eae}
 .image-reference-panel{margin-top:12px;padding:12px;background:#101a30;border:1px solid #354563;border-radius:10px}
 .image-reference-heading{font-size:13px;font-weight:bold;color:#dce8ff;margin-bottom:6px}
 .image-reference-help{font-size:11px;color:#9eacc5;line-height:1.5;margin:0 0 10px}
@@ -299,6 +306,11 @@ header{padding:14px 4%}
 <button type="submit" id="sendButton">Send</button>
 <button type="button" id="generateImageButton">🎨 Generate Image</button>
 </form>
+<div class="voice-controls" aria-label="Voice conversation controls">
+<button type="button" id="voiceButton">🎙️ Start Voice</button>
+<button type="button" id="stopVoiceButton" disabled>⏹ Stop Voice</button>
+</div>
+<p class="voice-status" id="voiceStatus" aria-live="polite">Voice mode is off. Start Voice to speak with AVYRON and hear its replies.</p>
 <section class="image-reference-panel" aria-label="Image reference uploads">
 <div class="image-reference-heading">🖼️ Reference Photos (Optional)</div>
 <p class="image-reference-help">Add up to 4 photos to guide the generated image, such as a person, object, style or scene. Images are resized before upload.</p>
@@ -354,6 +366,7 @@ const MAX_PDF_BYTES=10*1024*1024;
 
 const $=id=>document.getElementById(id);
 const form=$("chatForm"),input=$("question"),messages=$("messages"),sendButton=$("sendButton"),newChatButton=$("newChat"),chatList=$("chatList"),chatSearch=$("chatSearch"),memoryList=$("memoryList"),clearMemoriesButton=$("clearMemories"),saveStatus=$("saveStatus"),activeChatTitle=$("activeChatTitle"),exportChatButton=$("exportChat"),accountButton=$("accountButton"),logoutButton=$("logoutButton"),accountLabel=$("accountLabel"),generateImageButton=$("generateImageButton");
+const voiceButton=$("voiceButton"),stopVoiceButton=$("stopVoiceButton"),voiceStatus=$("voiceStatus");
 
 /* Keep the main chat question box empty after a page load or browser restore. */
 input.value="";
@@ -365,6 +378,110 @@ let isExtractingDocument=false;
 let referenceImages=[];
 const MAX_REFERENCE_IMAGES=4;
 const MAX_REFERENCE_FILE_BYTES=8*1024*1024;
+
+/* VOICE CONVERSATIONS — browser speech recognition and speech synthesis */
+const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceRecognition=null;
+let voiceModeActive=false;
+let voiceCapturePending=false;
+let voiceReplyToSpeak="";
+let voiceRestartTimer=null;
+
+function setVoiceStatus(message,type=""){
+voiceStatus.textContent=message;
+voiceStatus.className="voice-status"+(type?" "+type:"");
+}
+
+function stopVoiceMode(message="Voice mode stopped."){
+voiceModeActive=false;
+voiceCapturePending=false;
+if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
+voiceRestartTimer=null;
+if(voiceRecognition){
+try{voiceRecognition.onend=null;voiceRecognition.stop()}catch(_){}
+voiceRecognition=null;
+}
+if("speechSynthesis" in window)window.speechSynthesis.cancel();
+voiceButton.textContent="🎙️ Start Voice";
+voiceButton.classList.remove("active");
+stopVoiceButton.disabled=true;
+setVoiceStatus(message);
+}
+
+function startVoiceListening(){
+if(!voiceModeActive||!SpeechRecognitionAPI||isSending)return;
+try{
+voiceRecognition=new SpeechRecognitionAPI();
+voiceRecognition.lang="en-GB";
+voiceRecognition.continuous=false;
+voiceRecognition.interimResults=false;
+voiceRecognition.maxAlternatives=1;
+voiceRecognition.onstart=()=>setVoiceStatus("Listening… Speak naturally. AVYRON will reply aloud.","ready");
+voiceRecognition.onresult=event=>{
+const transcript=Array.from(event.results||[]).map(result=>result[0]?.transcript||"").join(" ").trim();
+if(transcript){input.value=transcript;voiceCapturePending=true;setVoiceStatus("Heard you. AVYRON is preparing a reply…","ready");}
+};
+voiceRecognition.onerror=event=>{
+if(event.error==="not-allowed"||event.error==="service-not-allowed"){
+stopVoiceMode("Microphone permission was denied. Allow microphone access in your browser, then try again.");
+voiceStatus.classList.add("error");
+}else if(event.error!=="no-speech"&&event.error!=="aborted"){
+setVoiceStatus("Voice recognition had a problem: "+event.error+". Try again.","error");
+}
+};
+voiceRecognition.onend=()=>{
+voiceRecognition=null;
+if(!voiceModeActive)return;
+if(voiceCapturePending&&input.value.trim()){
+voiceCapturePending=false;
+form.requestSubmit();
+return;
+}
+voiceRestartTimer=setTimeout(startVoiceListening,700);
+};
+voiceRecognition.start();
+}catch(error){
+stopVoiceMode("Could not start the microphone. Check browser permission and try again.");
+voiceStatus.classList.add("error");
+}
+}
+
+function speakVoiceReply(text){
+if(!voiceModeActive||!("speechSynthesis" in window))return;
+const spoken=String(text||"")
+.replace(/```[\s\S]*?```/g," Code block omitted. ")
+.replace(/`([^`]+)`/g,"$1")
+.replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+.replace(/[#*_>]/g," ")
+.replace(/\s+/g," ").trim();
+if(!spoken){startVoiceListening();return;}
+window.speechSynthesis.cancel();
+const utterance=new SpeechSynthesisUtterance(spoken);
+utterance.lang="en-GB";
+utterance.rate=1;
+utterance.pitch=1;
+utterance.onstart=()=>setVoiceStatus("AVYRON is speaking… Tap Stop Voice to interrupt.","ready");
+utterance.onend=()=>{if(voiceModeActive)startVoiceListening();};
+utterance.onerror=()=>{if(voiceModeActive){setVoiceStatus("Audio playback was unavailable. Listening again…");startVoiceListening();}};
+window.speechSynthesis.speak(utterance);
+}
+
+function startVoiceMode(){
+if(!SpeechRecognitionAPI){
+setVoiceStatus("Voice input is not supported in this browser. Try the latest Chrome or Microsoft Edge.","error");
+return;
+}
+if(!("speechSynthesis" in window)){
+setVoiceStatus("This browser does not support spoken replies. Try the latest Chrome or Microsoft Edge.","error");
+return;
+}
+voiceModeActive=true;
+voiceButton.textContent="🎙️ Voice On";
+voiceButton.classList.add("active");
+stopVoiceButton.disabled=false;
+setVoiceStatus("Starting microphone… Allow access if your browser asks.");
+startVoiceListening();
+}
 
 if(typeof pdfjsLib!=="undefined"){
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -1606,6 +1723,12 @@ if(event.target===$("authBackdrop"))closeAuth();
 
 $("authForm").addEventListener("submit",handleAuth);
 
+voiceButton.addEventListener("click",()=>{
+if(voiceModeActive)stopVoiceMode();
+else startVoiceMode();
+});
+stopVoiceButton.addEventListener("click",stopVoiceMode);
+
 /* NORMAL CHAT SUBMISSION */
 form.addEventListener("submit",async event=>{
 event.preventDefault();
@@ -1614,6 +1737,7 @@ const question=input.value.trim();
 
 if(!question||isSending)return;
 
+voiceReplyToSpeak="";
 const imagePrompt=detectImageRequest(question);
 
 if(imagePrompt){
@@ -1635,6 +1759,7 @@ queueChatSync(chat);
 }
 
 await generateImage(imagePrompt);
+if(voiceModeActive)startVoiceListening();
 return;
 }
 
@@ -1679,6 +1804,7 @@ remembered!==null
 
 if(answer!==null){
 
+voiceReplyToSpeak=answer;
 updateMessage(loading,answer);
 
 chat.messages.push({
@@ -1702,6 +1828,7 @@ text:m.text
 
 if(!data.answer)throw Error("AVYRON returned an empty response.");
 
+voiceReplyToSpeak=data.answer;
 updateMessage(loading,data.answer);
 
 chat.messages.push({
@@ -1753,7 +1880,17 @@ updateResearchControls();
 
 input.focus();
 messages.scrollTop=messages.scrollHeight;
+if(voiceModeActive){
+if(voiceReplyToSpeak)speakVoiceReply(voiceReplyToSpeak);
+else startVoiceListening();
 }
+voiceReplyToSpeak="";
+}
+});
+
+window.addEventListener("pagehide",()=>{
+if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch(_){}}
+if("speechSynthesis" in window)window.speechSynthesis.cancel();
 });
 
 /* START AVYRON */
