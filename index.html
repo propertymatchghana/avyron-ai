@@ -310,7 +310,7 @@ header{padding:14px 4%}
 <button type="button" id="voiceButton">🎙️ Start Voice</button>
 <button type="button" id="stopVoiceButton" disabled>⏹ Stop Voice</button>
 </div>
-<p class="voice-status" id="voiceStatus" aria-live="polite">Voice mode is off. Start Voice to speak with AVYRON and hear its replies.</p>
+<p class="voice-status" id="voiceStatus" aria-live="polite">Voice mode is off. Start Voice to speak with AVYRON using AI-powered speech recognition and spoken replies.</p>
 <section class="image-reference-panel" aria-label="Image reference uploads">
 <div class="image-reference-heading">🖼️ Reference Photos (Optional)</div>
 <p class="image-reference-help">Add up to 4 photos to guide the generated image, such as a person, object, style or scene. Images are resized before upload.</p>
@@ -379,108 +379,233 @@ let referenceImages=[];
 const MAX_REFERENCE_IMAGES=4;
 const MAX_REFERENCE_FILE_BYTES=8*1024*1024;
 
-/* VOICE CONVERSATIONS — browser speech recognition and speech synthesis */
-const SpeechRecognitionAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
-let voiceRecognition=null;
+/* VOICE CONVERSATIONS — Cloudflare-hosted Whisper + Deepgram Aura-2 */
 let voiceModeActive=false;
-let voiceCapturePending=false;
-let voiceReplyToSpeak="";
-let voiceRestartTimer=null;
+let voiceStream=null;
+let voiceRecorder=null;
+let voiceChunks=[];
+let voiceAudioContext=null;
+let voiceAnalyser=null;
+let voiceMonitorFrame=0;
+let voiceSilenceSince=0;
+let voiceSpeechDetected=false;
+let voiceHardStopTimer=null;
+let voicePlayback=null;
+let voiceObjectUrl=null;
+let voiceProcessing=false;
 
 function setVoiceStatus(message,type=""){
 voiceStatus.textContent=message;
 voiceStatus.className="voice-status"+(type?" "+type:"");
 }
 
+function cleanVoiceAudio(){
+if(voiceMonitorFrame)cancelAnimationFrame(voiceMonitorFrame);
+voiceMonitorFrame=0;
+if(voiceHardStopTimer)clearTimeout(voiceHardStopTimer);
+voiceHardStopTimer=null;
+if(voiceAudioContext){
+try{voiceAudioContext.close()}catch(_){}
+voiceAudioContext=null;
+}
+voiceAnalyser=null;
+if(voiceStream){
+voiceStream.getTracks().forEach(track=>track.stop());
+voiceStream=null;
+}
+if(voicePlayback){
+voicePlayback.pause();
+voicePlayback.src="";
+voicePlayback=null;
+}
+if(voiceObjectUrl){
+URL.revokeObjectURL(voiceObjectUrl);
+voiceObjectUrl=null;
+}
+}
+
 function stopVoiceMode(message="Voice mode stopped."){
 voiceModeActive=false;
-voiceCapturePending=false;
-if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
-voiceRestartTimer=null;
-if(voiceRecognition){
-try{voiceRecognition.onend=null;voiceRecognition.stop()}catch(_){}
-voiceRecognition=null;
+voiceProcessing=false;
+if(voiceRecorder&&voiceRecorder.state!=="inactive"){
+voiceRecorder.onstop=null;
+try{voiceRecorder.stop()}catch(_){}
 }
-if("speechSynthesis" in window)window.speechSynthesis.cancel();
+voiceRecorder=null;
+cleanVoiceAudio();
 voiceButton.textContent="🎙️ Start Voice";
 voiceButton.classList.remove("active");
 stopVoiceButton.disabled=true;
 setVoiceStatus(message);
 }
 
-function startVoiceListening(){
-if(!voiceModeActive||!SpeechRecognitionAPI||isSending)return;
-try{
-voiceRecognition=new SpeechRecognitionAPI();
-voiceRecognition.lang="en-GB";
-voiceRecognition.continuous=false;
-voiceRecognition.interimResults=false;
-voiceRecognition.maxAlternatives=1;
-voiceRecognition.onstart=()=>setVoiceStatus("Listening… Speak naturally. AVYRON will reply aloud.","ready");
-voiceRecognition.onresult=event=>{
-const transcript=Array.from(event.results||[]).map(result=>result[0]?.transcript||"").join(" ").trim();
-if(transcript){input.value=transcript;voiceCapturePending=true;setVoiceStatus("Heard you. AVYRON is preparing a reply…","ready");}
-};
-voiceRecognition.onerror=event=>{
-if(event.error==="not-allowed"||event.error==="service-not-allowed"){
-stopVoiceMode("Microphone permission was denied. Allow microphone access in your browser, then try again.");
-voiceStatus.classList.add("error");
-}else if(event.error!=="no-speech"&&event.error!=="aborted"){
-setVoiceStatus("Voice recognition had a problem: "+event.error+". Try again.","error");
-}
-};
-voiceRecognition.onend=()=>{
-voiceRecognition=null;
-if(!voiceModeActive)return;
-if(voiceCapturePending&&input.value.trim()){
-voiceCapturePending=false;
-form.requestSubmit();
+async function startVoiceMode(){
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+setVoiceStatus("This browser cannot record microphone audio. Please use an up-to-date Chrome or Edge browser.","error");
 return;
 }
-voiceRestartTimer=setTimeout(startVoiceListening,700);
-};
-voiceRecognition.start();
+try{
+setVoiceStatus("Requesting microphone access…");
+voiceStream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+});
+voiceModeActive=true;
+voiceButton.textContent="🎙️ Voice On";
+voiceButton.classList.add("active");
+stopVoiceButton.disabled=false;
+setVoiceStatus("Microphone ready. Speak naturally; AVYRON will listen and reply.","ready");
+startVoiceListening();
 }catch(error){
-stopVoiceMode("Could not start the microphone. Check browser permission and try again.");
-voiceStatus.classList.add("error");
+cleanVoiceAudio();
+setVoiceStatus(error?.name==="NotAllowedError"?"Microphone access was denied. Allow microphone access for this site and try again.":"Could not open the microphone. Check that it is connected and try again.","error");
 }
 }
 
-function speakVoiceReply(text){
-if(!voiceModeActive||!("speechSynthesis" in window))return;
+function startVoiceListening(){
+if(!voiceModeActive||isSending||voiceProcessing||!voiceStream)return;
+if(voiceRecorder&&voiceRecorder.state!=="inactive")return;
+try{
+voiceChunks=[];
+voiceSpeechDetected=false;
+voiceSilenceSince=0;
+const mimeCandidates=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
+const mimeType=mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type));
+voiceRecorder=mimeType?new MediaRecorder(voiceStream,{mimeType}):new MediaRecorder(voiceStream);
+voiceRecorder.ondataavailable=event=>{if(event.data&&event.data.size)voiceChunks.push(event.data);};
+voiceRecorder.onerror=()=>{
+setVoiceStatus("There was a problem recording your microphone. Please try again.","error");
+if(voiceModeActive)setTimeout(startVoiceListening,1200);
+};
+voiceRecorder.onstop=async()=>{
+const recorder=voiceRecorder;
+voiceRecorder=null;
+if(voiceMonitorFrame)cancelAnimationFrame(voiceMonitorFrame);
+voiceMonitorFrame=0;
+if(voiceHardStopTimer)clearTimeout(voiceHardStopTimer);
+voiceHardStopTimer=null;
+if(voiceAudioContext){try{voiceAudioContext.close()}catch(_){}voiceAudioContext=null;}
+voiceAnalyser=null;
+if(!voiceModeActive)return;
+const blob=new Blob(voiceChunks,{type:recorder?.mimeType||"audio/webm"});
+voiceChunks=[];
+if(blob.size<1000){
+setVoiceStatus("Listening… Speak when you're ready.","ready");
+setTimeout(startVoiceListening,500);
+return;
+}
+await transcribeVoiceRecording(blob);
+};
+voiceAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+const source=voiceAudioContext.createMediaStreamSource(voiceStream);
+voiceAnalyser=voiceAudioContext.createAnalyser();
+voiceAnalyser.fftSize=1024;
+source.connect(voiceAnalyser);
+voiceRecorder.start(250);
+setVoiceStatus("Listening… Speak naturally. Pause when you've finished.","ready");
+monitorVoiceSilence();
+voiceHardStopTimer=setTimeout(()=>{
+if(voiceRecorder&&voiceRecorder.state==="recording")voiceRecorder.stop();
+},15000);
+}catch(error){
+setVoiceStatus("Could not start voice recording. Please check microphone access and try again.","error");
+if(voiceModeActive)setTimeout(startVoiceListening,1600);
+}
+}
+
+function monitorVoiceSilence(){
+if(!voiceModeActive||!voiceAnalyser||!voiceRecorder)return;
+const samples=new Uint8Array(voiceAnalyser.fftSize);
+voiceAnalyser.getByteTimeDomainData(samples);
+let sum=0;
+for(let i=0;i<samples.length;i++){
+const value=(samples[i]-128)/128;
+sum+=value*value;
+}
+const volume=Math.sqrt(sum/samples.length);
+const now=Date.now();
+if(volume>0.025){
+voiceSpeechDetected=true;
+voiceSilenceSince=0;
+}else if(voiceSpeechDetected){
+if(!voiceSilenceSince)voiceSilenceSince=now;
+if(now-voiceSilenceSince>1250){
+if(voiceRecorder.state==="recording")voiceRecorder.stop();
+return;
+}
+}
+voiceMonitorFrame=requestAnimationFrame(monitorVoiceSilence);
+}
+
+async function transcribeVoiceRecording(blob){
+if(!voiceModeActive)return;
+voiceProcessing=true;
+setVoiceStatus("Processing your voice…","ready");
+try{
+const formData=new FormData();
+formData.append("action","transcribe_audio");
+formData.append("audio",blob,"avyron-voice.webm");
+const headers={};
+if(authToken)headers.Authorization="Bearer "+authToken;
+const response=await fetch(WORKER_URL,{method:"POST",headers,body:formData});
+let data;
+try{data=await response.json()}catch(_){throw new Error("The voice service returned an unreadable response.");}
+if(!response.ok)throw new Error(data.error||"Voice recognition failed.");
+if(!voiceModeActive)return;
+const transcript=String(data.transcript||"").trim();
+if(!transcript)throw new Error("I couldn't hear any clear words. Please try again.");
+input.value=transcript;
+voiceProcessing=false;
+setVoiceStatus("I heard: “"+transcript+"”","ready");
+form.requestSubmit();
+}catch(error){
+voiceProcessing=false;
+setVoiceStatus(error.message||"Voice processing failed. Please try again.","error");
+if(voiceModeActive)setTimeout(startVoiceListening,1600);
+}
+}
+
+async function speakVoiceReply(text){
+if(!voiceModeActive)return;
 const spoken=String(text||"")
 .replace(/```[\s\S]*?```/g," Code block omitted. ")
 .replace(/`([^`]+)`/g,"$1")
 .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
 .replace(/[#*_>]/g," ")
-.replace(/\s+/g," ").trim();
+.replace(/\s+/g," ").trim().slice(0,1800);
 if(!spoken){startVoiceListening();return;}
-window.speechSynthesis.cancel();
-const utterance=new SpeechSynthesisUtterance(spoken);
-utterance.lang="en-GB";
-utterance.rate=1;
-utterance.pitch=1;
-utterance.onstart=()=>setVoiceStatus("AVYRON is speaking… Tap Stop Voice to interrupt.","ready");
-utterance.onend=()=>{if(voiceModeActive)startVoiceListening();};
-utterance.onerror=()=>{if(voiceModeActive){setVoiceStatus("Audio playback was unavailable. Listening again…");startVoiceListening();}};
-window.speechSynthesis.speak(utterance);
+setVoiceStatus("AVYRON is preparing a spoken reply…","ready");
+try{
+const headers={"Content-Type":"application/json"};
+if(authToken)headers.Authorization="Bearer "+authToken;
+const response=await fetch(WORKER_URL,{method:"POST",headers,body:JSON.stringify({action:"synthesize_speech",text:spoken})});
+if(!response.ok){
+let message="AVYRON couldn't create a spoken reply.";
+try{const data=await response.json();message=data.error||message}catch(_){}
+throw new Error(message);
 }
-
-function startVoiceMode(){
-if(!SpeechRecognitionAPI){
-setVoiceStatus("Voice input is not supported in this browser. Try the latest Chrome or Microsoft Edge.","error");
-return;
+const audioBlob=await response.blob();
+if(!voiceModeActive)return;
+if(!audioBlob.size)throw new Error("AVYRON returned an empty audio response.");
+if(voiceObjectUrl)URL.revokeObjectURL(voiceObjectUrl);
+voiceObjectUrl=URL.createObjectURL(audioBlob);
+voicePlayback=new Audio(voiceObjectUrl);
+voicePlayback.onplay=()=>setVoiceStatus("AVYRON is speaking…","ready");
+voicePlayback.onended=()=>{
+if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null;}
+voicePlayback=null;
+if(voiceModeActive)startVoiceListening();
+};
+voicePlayback.onerror=()=>{
+if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null;}
+voicePlayback=null;
+setVoiceStatus("Audio playback failed. Listening again…","error");
+if(voiceModeActive)setTimeout(startVoiceListening,1000);
+};
+await voicePlayback.play();
+}catch(error){
+setVoiceStatus(error.message||"Spoken reply failed. Please try again.","error");
+if(voiceModeActive)setTimeout(startVoiceListening,1600);
 }
-if(!("speechSynthesis" in window)){
-setVoiceStatus("This browser does not support spoken replies. Try the latest Chrome or Microsoft Edge.","error");
-return;
-}
-voiceModeActive=true;
-voiceButton.textContent="🎙️ Voice On";
-voiceButton.classList.add("active");
-stopVoiceButton.disabled=false;
-setVoiceStatus("Starting microphone… Allow access if your browser asks.");
-startVoiceListening();
 }
 
 if(typeof pdfjsLib!=="undefined"){
@@ -1889,8 +2014,9 @@ voiceReplyToSpeak="";
 });
 
 window.addEventListener("pagehide",()=>{
-if(voiceRecognition){try{voiceRecognition.onend=null;voiceRecognition.stop()}catch(_){}}
-if("speechSynthesis" in window)window.speechSynthesis.cancel();
+voiceModeActive=false;
+if(voiceRecorder&&voiceRecorder.state!=="inactive"){try{voiceRecorder.onstop=null;voiceRecorder.stop()}catch(_){}}
+cleanVoiceAudio();
 });
 
 /* START AVYRON */
