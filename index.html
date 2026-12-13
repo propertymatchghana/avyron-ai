@@ -78,6 +78,19 @@ input{min-width:0;padding:14px;border-radius:10px;border:1px solid #354563;backg
 #generateImageButton{background:#8055d9;white-space:nowrap}
 #generateImageButton:hover{background:#996ff0}
 #generateImageButton:disabled{opacity:.6;cursor:wait}
+.image-reference-panel{margin-top:12px;padding:12px;background:#101a30;border:1px solid #354563;border-radius:10px}
+.image-reference-heading{font-size:13px;font-weight:bold;color:#dce8ff;margin-bottom:6px}
+.image-reference-help{font-size:11px;color:#9eacc5;line-height:1.5;margin:0 0 10px}
+.image-reference-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.image-reference-input{display:none}
+.image-reference-label{display:inline-block;padding:9px 12px;background:#293b5b;border:1px solid #405477;border-radius:8px;color:#dce8ff;font-size:12px;font-weight:bold;cursor:pointer}
+.image-reference-label:hover{background:#367cf6}
+.image-reference-clear{padding:9px 12px;background:#472d3b;font-size:12px}
+.image-reference-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.image-reference-item{position:relative;width:76px;height:76px;border:1px solid #405477;border-radius:8px;overflow:hidden;background:#0d1528}
+.image-reference-item img{width:100%;height:100%;object-fit:cover}
+.image-reference-remove{position:absolute;top:3px;right:3px;width:22px;height:22px;padding:0;border-radius:50%;background:#8d3347;font-size:15px;line-height:22px}
+.image-reference-status{font-size:11px;color:#9eacc5;margin-top:8px;line-height:1.4}
 .generated-image{display:block;width:100%;max-width:650px;height:auto;margin:12px auto;border-radius:12px;border:1px solid #354563}
 .image-download{display:inline-block;margin-top:10px;padding:10px 15px;background:#293b5b;color:#75aaff;text-decoration:none;border-radius:8px;font-size:13px}
 .notice{color:#8292ae;font-size:12px;text-align:center;margin-top:15px;line-height:1.5}
@@ -286,6 +299,17 @@ header{padding:14px 4%}
 <button type="submit" id="sendButton">Send</button>
 <button type="button" id="generateImageButton">🎨 Generate Image</button>
 </form>
+<section class="image-reference-panel" aria-label="Image reference uploads">
+<div class="image-reference-heading">🖼️ Reference Photos (Optional)</div>
+<p class="image-reference-help">Add up to 4 photos to guide the generated image, such as a person, object, style or scene. Images are resized before upload.</p>
+<div class="image-reference-actions">
+<label class="image-reference-label" for="imageReferenceInput">＋ Add Reference Photos</label>
+<input class="image-reference-input" type="file" id="imageReferenceInput" accept="image/jpeg,image/png,image/webp" multiple>
+<button type="button" class="image-reference-clear" id="clearImageReferences" hidden>Remove All</button>
+</div>
+<div class="image-reference-list" id="imageReferenceList"></div>
+<p class="image-reference-status" id="imageReferenceStatus" aria-live="polite">No reference photos selected. You can generate images with text alone.</p>
+</section>
 <p class="notice" id="saveStatus">Powered by AVYRON AI • Guest chats are saved in this browser</p>
 </section>
 </div>
@@ -338,6 +362,9 @@ window.addEventListener("pageshow",function(){input.value="";});
 let chats=[],memories=[],activeChatId=null,isSending=false,authToken=localStorage.getItem(AUTH_KEY)||"",currentUser=null,authMode="login",syncQueue=Promise.resolve(),isMergingCloud=false,autoMemoryEnabled=localStorage.getItem(AUTO_MEMORY_KEY)!=="false";
 let activeDocument=null;
 let isExtractingDocument=false;
+let referenceImages=[];
+const MAX_REFERENCE_IMAGES=4;
+const MAX_REFERENCE_FILE_BYTES=8*1024*1024;
 
 if(typeof pdfjsLib!=="undefined"){
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -386,6 +413,81 @@ return prompt.length>=3?prompt:null;
 return null;
 }
 
+/* IMAGE REFERENCE PHOTOS */
+function renderImageReferences(){
+const list=$("imageReferenceList");
+list.replaceChildren();
+referenceImages.forEach((item,index)=>{
+const wrapper=document.createElement("div");
+wrapper.className="image-reference-item";
+const image=document.createElement("img");
+image.src=item.preview;
+image.alt="Reference photo "+(index+1);
+const remove=document.createElement("button");
+remove.type="button";
+remove.className="image-reference-remove";
+remove.textContent="×";
+remove.setAttribute("aria-label","Remove reference photo "+(index+1));
+remove.addEventListener("click",()=>{
+const removed=referenceImages.splice(index,1)[0];
+if(removed?.preview)URL.revokeObjectURL(removed.preview);
+renderImageReferences();
+});
+wrapper.append(image,remove);
+list.append(wrapper);
+});
+$("clearImageReferences").hidden=referenceImages.length===0;
+$("imageReferenceStatus").textContent=referenceImages.length
+?referenceImages.length+" reference photo(s) ready. Each is resized to fit the model's 512 × 512 limit."
+:"No reference photos selected. You can generate images with text alone.";
+}
+
+async function resizeReferenceImage(file){
+if(!file||!/^image\/(jpeg|png|webp)$/i.test(file.type))throw new Error("Choose a JPG, PNG or WebP image.");
+if(file.size>MAX_REFERENCE_FILE_BYTES)throw new Error("Each reference photo must be 8 MB or smaller.");
+if(typeof createImageBitmap!=="function")throw new Error("This browser cannot process reference photos. Please update your browser.");
+const bitmap=await createImageBitmap(file);
+try{
+const scale=Math.min(1,511/Math.max(bitmap.width,bitmap.height));
+const width=Math.max(1,Math.round(bitmap.width*scale));
+const height=Math.max(1,Math.round(bitmap.height*scale));
+const canvas=document.createElement("canvas");
+canvas.width=width;canvas.height=height;
+const context=canvas.getContext("2d");
+if(!context)throw new Error("Could not process this photo.");
+context.drawImage(bitmap,0,0,width,height);
+const blob=await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error("Could not resize this photo.")),"image/jpeg",0.82));
+if(blob.size>1024*1024)throw new Error("This photo is still too large after resizing. Please choose another image.");
+const dataUrl=await new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(reader.result);
+reader.onerror=()=>reject(new Error("Could not read this photo."));
+reader.readAsDataURL(blob);
+});
+return{data:dataUrl,preview:URL.createObjectURL(blob),name:file.name||"Reference photo"};
+}finally{bitmap.close();}
+}
+
+async function handleImageReferenceUpload(event){
+const files=Array.from(event.target.files||[]);
+event.target.value="";
+if(!files.length)return;
+const available=MAX_REFERENCE_IMAGES-referenceImages.length;
+if(available<=0){$("imageReferenceStatus").textContent="You can add up to 4 reference photos. Remove one before adding another.";return;}
+const selected=files.slice(0,available);
+if(files.length>available)setStatus("Only the first "+available+" selected photo(s) were added. AVYRON supports up to 4 references.");
+for(const file of selected){
+try{
+const item=await resizeReferenceImage(file);
+referenceImages.push(item);
+renderImageReferences();
+}catch(error){
+console.warn("Reference photo could not be added:",error);
+$("imageReferenceStatus").textContent=error.message;
+}
+}
+}
+
 /* IMAGE GENERATION */
 async function generateImage(prompt){
 if(!authToken||!currentUser){
@@ -409,7 +511,10 @@ updateDocumentControls();
 const loading=addMessage("🎨 AVYRON is creating your image. This may take a little while...","bot");
 
 try{
-const data=await apiRequest("generate_image",{prompt:cleanPrompt},true);
+const data=await apiRequest("generate_image",{
+prompt:cleanPrompt,
+referenceImages:referenceImages.map(item=>item.data)
+},true);
 if(!data.image||!data.image.startsWith("data:image/"))throw new Error("The server did not return a valid image.");
 
 const content=loading.querySelector(".message-content");
@@ -1418,6 +1523,13 @@ if(!isSending)createChat();
 
 generateImageButton.addEventListener("click",()=>{
 generateImage(input.value);
+});
+
+$("imageReferenceInput").addEventListener("change",handleImageReferenceUpload);
+$("clearImageReferences").addEventListener("click",()=>{
+referenceImages.forEach(item=>{if(item.preview)URL.revokeObjectURL(item.preview);});
+referenceImages=[];
+renderImageReferences();
 });
 
 chatSearch.addEventListener("input",renderChatList);
