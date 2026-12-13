@@ -1206,15 +1206,15 @@ return text;
 }
 function documentBlocks(markdown){
 const lines=extractDocumentBody(markdown).split('\n');
-const blocks=[];let paragraph=[];let paragraphStrong=false;
+const blocks=[];let paragraph=[];let paragraphStrong=false;let currentSection='';
 const flush=()=>{if(paragraph.length){blocks.push({type:'p',text:stripDocumentMarks(paragraph.join(' ').trim()),strong:paragraphStrong});paragraph=[];paragraphStrong=false;}};
 for(const raw of lines){
 const line=raw.trim();
 if(!line){flush();continue;}
 if(/^[-*_]{3,}$/.test(line)){flush();blocks.push({type:'rule'});continue;}
 const heading=line.match(/^(#{1,3})\s+(.+)$/);
-if(heading){flush();blocks.push({type:'h'+heading[1].length,text:stripDocumentMarks(heading[2])});continue;}
-if(/^\*\*[^*]+\*\*$/.test(line)){flush();blocks.push({type:'h1',text:stripDocumentMarks(line)});continue;}
+if(heading){flush();currentSection=stripDocumentMarks(heading[2]).trim().toLowerCase();blocks.push({type:'h'+heading[1].length,text:stripDocumentMarks(heading[2])});continue;}
+if(/^\*\*[^*]+\*\*$/.test(line)){flush();const plain=stripDocumentMarks(line);if(/^(professional summary|career summary|profile|core competencies|key skills|skills|professional experience|work experience|employment history|education|certifications|projects|languages|references)$/i.test(plain)){currentSection=plain.toLowerCase();blocks.push({type:'h1',text:plain});}else if(currentSection==='education'){blocks.push({type:'p',text:plain,strong:true});}else{blocks.push({type:'h1',text:plain});}continue;}
 const bullet=line.match(/^[-*+]\s+(.+)$/);
 if(bullet){flush();blocks.push({type:'bullet',text:stripDocumentMarks(bullet[1])});continue;}
 const numbered=line.match(/^\d+[.)]\s+(.+)$/);
