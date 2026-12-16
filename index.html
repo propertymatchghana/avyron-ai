@@ -349,6 +349,26 @@ footer{display:none!important}.modal-backdrop{background:rgba(0,0,0,.35)!importa
 body.sidebar-collapsed header{left:68px}body.sidebar-collapsed .sidebar{width:68px!important;padding:12px 7px!important}body.sidebar-collapsed .sidebar-brand>span:not(.brand-mark),body.sidebar-collapsed .sidebar-primary span:not(.nav-icon),body.sidebar-collapsed .new-chat span:not(.nav-icon),body.sidebar-collapsed .sidebar-heading,body.sidebar-collapsed #chatSearch,body.sidebar-collapsed #chatList,body.sidebar-collapsed #memoryList,body.sidebar-collapsed .clear-memories,body.sidebar-collapsed .memory-note,body.sidebar-collapsed .auto-memory-control,body.sidebar-collapsed .sidebar-footer{display:none!important}body.sidebar-collapsed .main-content{margin-left:68px!important;width:calc(100% - 68px)!important}body.sidebar-collapsed .sidebar-collapse{margin:0 auto;transform:rotate(180deg)}
 @media(max-width:760px){body{overflow:auto}header{left:0!important;height:54px;min-height:54px;padding:0 12px}.app-layout{height:auto;min-height:100vh}.sidebar{position:fixed!important;left:0;top:54px;bottom:0;width:260px!important;height:calc(100vh - 54px)!important;transform:translateX(-100%);transition:transform .2s ease;box-shadow:8px 0 24px rgba(0,0,0,.08)}body.mobile-sidebar-open .sidebar{transform:translateX(0)}.main-content{margin:0!important;width:100%!important;height:100vh!important;min-height:100vh!important;padding:54px 12px 0!important}.chat-area{padding-bottom:10px!important}.hero{min-height:260px}.chat{min-height:0}.message{max-width:95%}#chatForm{gap:5px;padding:7px!important}.prompt-suggestions{padding:0 8px}.suggestion{font-size:11px!important}.voice-controls{margin-left:6px!important}.subscription-plans{grid-template-columns:1fr!important}}
 
+
+/* ChatGPT-inspired attachment and tools menu */
+.composer-wrap{position:relative;flex:0 0 auto;width:100%;}
+#chatForm{margin-top:10px!important;}
+.composer-plus{order:0;cursor:pointer!important;background:#f2f2f2!important;color:#333!important;font-size:25px!important;transition:background .15s,transform .15s;}
+.composer-plus:hover{background:#e8e8e8!important;}
+#question{order:1;}
+#sendButton{order:2;}
+.composer-menu{position:absolute;z-index:50;left:0;bottom:calc(100% + 8px);width:min(360px,calc(100vw - 34px));padding:7px;background:#fff;border:1px solid #e5e5e5;border-radius:17px;box-shadow:0 8px 30px rgba(0,0,0,.12);}
+.composer-menu[hidden]{display:none!important;}
+.composer-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:10px 11px;border:0;border-radius:11px;background:transparent;color:#222;text-align:left;cursor:pointer;font:inherit;}
+.composer-menu-item:hover{background:#f2f2f2;}
+.menu-item-icon{width:24px;flex:0 0 24px;text-align:center;font-size:17px;}
+.composer-menu-item strong{display:block;font-size:13px;font-weight:500;line-height:1.4;}
+.composer-menu-item small{display:block;margin-top:2px;color:#888;font-size:11px;line-height:1.35;}
+/* Keep specialist workspaces out of the default home screen; open them from the plus menu. */
+.document-drawer:not([open]),.research-drawer:not([open]),.image-reference-drawer:not([open]){display:none!important;}
+.document-drawer[open]>summary,.research-drawer[open]>summary,.image-reference-drawer[open]>summary{display:none!important;}
+.document-drawer[open],.research-drawer[open],.image-reference-drawer[open]{display:block!important;}
+@media(max-width:760px){.composer-menu{width:min(360px,calc(100vw - 26px));}}
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -475,12 +495,20 @@ body.sidebar-collapsed header{left:68px}body.sidebar-collapsed .sidebar{width:68
 </details>
 
 <div id="messages" aria-live="polite"></div>
+<div class="composer-wrap">
+<div class="composer-menu" id="composerMenu" role="menu" aria-label="AVYRON tools" hidden>
+<button type="button" class="composer-menu-item" id="menuUploadPdf" role="menuitem"><span class="menu-item-icon">📎</span><span><strong>Upload a document</strong><small>Attach a PDF for analysis</small></span></button>
+<button type="button" class="composer-menu-item" id="menuAddPhotos" role="menuitem"><span class="menu-item-icon">🖼</span><span><strong>Add photos</strong><small>Use images as references</small></span></button>
+<button type="button" class="composer-menu-item" id="menuWebSearch" role="menuitem"><span class="menu-item-icon">🌐</span><span><strong>Web search</strong><small>Research current information</small></span></button>
+<button type="button" class="composer-menu-item" id="generateImageButton" title="Create an image" role="menuitem"><span class="menu-item-icon">🎨</span><span><strong>Create an image</strong><small>Generate an image from a prompt</small></span></button>
+<button type="button" class="composer-menu-item" id="menuVoice" role="menuitem"><span class="menu-item-icon">🎙</span><span><strong>Voice mode</strong><small>Talk with AVYRON</small></span></button>
+</div>
 <form class="input-row" id="chatForm">
+<button type="button" class="composer-plus" id="composerTools" aria-label="Open attachments and tools" title="Add files and tools" aria-expanded="false" aria-controls="composerMenu">＋</button>
 <input id="question" type="text" placeholder="Ask AVYRON anything..." autocomplete="off" maxlength="40000" required>
-<button type="button" class="composer-plus" id="composerTools" aria-label="Open tools" title="Tools">＋</button>
-<button type="button" id="generateImageButton" title="Generate an image">Image</button>
 <button type="submit" id="sendButton" aria-label="Send message" title="Send">↑</button>
 </form>
+</div>
 <div class="voice-controls" aria-label="Voice conversation controls">
 <button type="button" id="voiceButton">🎙️ Start Voice</button>
 <button type="button" id="stopVoiceButton" disabled>⏹ Stop Voice</button>
@@ -2350,7 +2378,18 @@ document.addEventListener("DOMContentLoaded",()=>{
  collapse?.addEventListener("click",()=>{if(window.matchMedia("(max-width:760px)").matches){document.body.classList.toggle("mobile-sidebar-open");}else{document.body.classList.toggle("sidebar-collapsed");}});
  document.getElementById("imageNav")?.addEventListener("click",()=>{document.getElementById("question")?.focus();document.getElementById("generateImageButton")?.scrollIntoView({block:"nearest"});});
  document.getElementById("memoryNav")?.addEventListener("click",()=>document.getElementById("memoryList")?.scrollIntoView({behavior:"smooth",block:"start"}));
- document.getElementById("composerTools")?.addEventListener("click",()=>{const d=document.querySelector(".document-drawer");const r=document.querySelector(".research-drawer");if(d)d.open=!d.open;if(!d&&r)r.open=!r.open;});
+ const plus=document.getElementById("composerTools");
+ const menu=document.getElementById("composerMenu");
+ const closeMenu=()=>{if(menu)menu.hidden=true;if(plus)plus.setAttribute("aria-expanded","false");};
+ plus?.addEventListener("click",event=>{event.stopPropagation();if(!menu)return;menu.hidden=!menu.hidden;plus.setAttribute("aria-expanded",String(!menu.hidden));});
+ menu?.addEventListener("click",event=>event.stopPropagation());
+ document.addEventListener("click",event=>{if(menu&&!menu.hidden&&!menu.contains(event.target)&&event.target!==plus)closeMenu();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menu&&!menu.hidden){closeMenu();plus?.focus();}});
+ document.getElementById("menuUploadPdf")?.addEventListener("click",()=>{closeMenu();document.getElementById("pdfFile")?.click();});
+ document.getElementById("menuAddPhotos")?.addEventListener("click",()=>{closeMenu();document.querySelector(".image-reference-drawer")?.setAttribute("open","");document.getElementById("imageReferenceInput")?.click();});
+ document.getElementById("menuWebSearch")?.addEventListener("click",()=>{closeMenu();const d=document.querySelector(".research-drawer");if(d)d.open=true;document.getElementById("researchQuestion")?.focus();});
+ document.getElementById("generateImageButton")?.addEventListener("click",()=>{closeMenu();document.getElementById("question")?.setAttribute("placeholder","Describe the image you want AVYRON to create...");});
+ document.getElementById("menuVoice")?.addEventListener("click",()=>{closeMenu();document.getElementById("voiceButton")?.click();});
 });
 </script>
 </body>
