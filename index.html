@@ -518,6 +518,10 @@ header{
 body.voice-active .voice-controls{display:flex!important;align-items:center!important;gap:6px!important;margin:7px 10px 0!important}
 body.voice-active .voice-controls button{padding:6px 10px!important;border:1px solid #e2e2e2!important;border-radius:16px!important;background:#fff!important;color:#555!important;font-size:11px!important}
 body.voice-active .voice-status{display:block!important;width:100%!important;margin:3px 10px 0!important;color:#888!important;font-size:10px!important}
+.image-reference-panel-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin-bottom:7px!important}
+.image-reference-panel-top .image-reference-heading{margin:0!important;color:#333!important;font-size:13px!important;font-weight:600!important}
+#closeImageReferences{flex:0 0 28px!important;width:28px!important;height:28px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#777!important;font-size:22px!important;line-height:1!important;cursor:pointer!important}
+#closeImageReferences:hover{background:#f0f0f0!important;color:#222!important}
 #saveStatus{margin:5px 10px 0!important;color:#999!important;font-size:10px!important;text-align:center!important}
 footer{display:none!important}
 .modal-backdrop{background:rgba(0,0,0,.35)!important}
@@ -750,7 +754,7 @@ body.modal-open{overflow:hidden!important}
 </div>
 <p class="voice-status" id="voiceStatus" aria-live="polite">Voice mode is off. Start Voice to speak with AVYRON using AI-powered speech recognition and spoken replies.</p>
 <details class="tool-drawer image-reference-drawer"><summary>＋ Reference photos</summary><section class="image-reference-panel" aria-label="Image reference uploads">
-<div class="image-reference-heading">🖼️ Reference Photos (Optional)</div>
+<div class="image-reference-panel-top"><div class="image-reference-heading">🖼️ Reference Photos (Optional)</div><button type="button" class="tool-close" id="closeImageReferences" aria-label="Close photo uploads">×</button></div>
 <p class="image-reference-help">Add up to 4 photos to guide the generated image, such as a person, object, style or scene. Images are resized before upload.</p>
 <div class="image-reference-actions">
 <label class="image-reference-label" for="imageReferenceInput">＋ Add Reference Photos</label>
@@ -2640,7 +2644,19 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.getElementById("closeResearch")?.addEventListener("click",()=>{const d=document.querySelector(".research-drawer");if(d)d.open=false;});
  document.getElementById("question")?.addEventListener("focus",()=>{const d=document.querySelector(".research-drawer");if(d&&d.open)d.open=false;});
  document.getElementById("menuUploadPdf")?.addEventListener("click",()=>{closeMenu();document.getElementById("pdfFile")?.click();});
- document.getElementById("menuAddPhotos")?.addEventListener("click",()=>{closeMenu();document.querySelector(".image-reference-drawer")?.setAttribute("open","");document.getElementById("imageReferenceInput")?.click();});
+ const imageDrawer=document.querySelector(".image-reference-drawer");
+ const closeImageReferences=()=>{if(imageDrawer)imageDrawer.open=false;};
+ document.getElementById("closeImageReferences")?.addEventListener("click",closeImageReferences);
+ document.getElementById("menuAddPhotos")?.addEventListener("click",()=>{
+  closeMenu();
+  if(!imageDrawer)return;
+  const wasOpen=imageDrawer.open;
+  imageDrawer.open=!wasOpen;
+  if(!wasOpen){
+   document.getElementById("imageReferenceInput")?.click();
+  }
+ });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&imageDrawer?.open)closeImageReferences();});
  document.getElementById("menuWebSearch")?.addEventListener("click",()=>{
   closeMenu();
   const d=document.querySelector(".research-drawer");
