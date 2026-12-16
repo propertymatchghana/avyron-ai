@@ -243,6 +243,64 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 @media(max-width:650px){.sidebar{width:100%;max-height:none;background:#0e1520}.main-content{padding:24px 12px}.hero{margin-top:5px}.subscription-panel{margin:12px;padding:14px}.subscription-plans{grid-template-columns:1fr}.subscription-card p{min-height:0}.chat{border-radius:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* AVYRON CHATGPT-STYLE HOME — structural presentation refresh */
+:root{--home-bg:#212121;--home-side:#171717;--home-card:#2f2f2f;--home-line:#3b3b3b;--home-text:#ececec;--home-muted:#a1a1aa;--home-accent:#7aa7ff}
+html,body{min-height:100%;background:var(--home-bg)!important;color:var(--home-text)}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
+header{height:58px;min-height:58px;padding:0 22px;background:var(--home-bg);border:0;position:relative;z-index:2}
+.logo{font-size:17px;letter-spacing:1.5px;font-weight:700}.logo span,h1 span{color:#91b7ff}
+.header-right{gap:10px}.status{display:none}.account-label{font-size:12px;color:#b8b8b8}
+.account-button,button{font-family:inherit;font-weight:500;box-shadow:none;transform:none!important}
+.account-button{padding:8px 13px;border-radius:18px;background:#f4f4f4;color:#171717}.account-button:hover{background:#ddd;color:#111}
+.account-button.secondary{background:transparent;border:1px solid #555;color:#ddd}
+.app-layout{min-height:calc(100vh - 58px);display:flex;flex-direction:row;align-items:stretch}
+.sidebar{width:260px;flex:0 0 260px;position:sticky;top:0;height:calc(100vh - 58px);max-height:none;padding:14px 12px;background:var(--home-side);border:0;overflow-y:auto}
+.new-chat{width:100%;text-align:left;padding:11px 13px;margin:0 0 12px;background:transparent;border:1px solid #444;border-radius:9px;color:#eee;font-size:13px}
+.new-chat:hover{background:#242424;border-color:#666}
+.sidebar-heading{margin:19px 9px 8px;color:#929292;font-size:10px;letter-spacing:.9px}
+.chat-search{height:36px;margin:0 0 8px;background:#222;border:1px solid #3d3d3d;border-radius:8px;font-size:12px}
+.chat-select{font-size:12px;padding:9px;border-radius:7px}.chat-select:hover,.chat-select.active{background:#292929}
+.memory-item{background:#222;border:1px solid #353535}.memory-text{font-size:11px}.clear-memories{font-size:11px;padding:8px;background:transparent;border-color:#514044}
+.auto-memory-control{background:#202020;border-color:#373737;padding:9px}.auto-memory-control small{color:#999}
+.main-content{flex:1;min-width:0;min-height:calc(100vh - 58px);padding:0 24px 20px;display:flex;justify-content:center;align-items:stretch;background:var(--home-bg)}
+.chat-area{width:min(820px,100%);min-height:calc(100vh - 78px);display:flex;flex-direction:column;justify-content:center;padding:30px 0 22px}
+.hero{text-align:center;margin:0 auto 24px;max-width:720px}.orb{display:none}
+.hero h1{font-size:clamp(27px,4vw,36px);font-weight:600;letter-spacing:-1.1px;margin:0 0 10px;color:#f4f4f4}
+.intro{font-size:14px;color:#aaa;margin:0 0 23px;line-height:1.6}
+.prompt-suggestions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;max-width:720px}
+.suggestion{padding:9px 13px;background:transparent;border:1px solid #4a4a4a;color:#d5d5d5;border-radius:20px;font-size:12px;white-space:nowrap}
+.suggestion span{color:#a7c4ff;margin-right:5px}.suggestion:hover{background:#303030;border-color:#666}
+.chat{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;display:flex;flex-direction:column;flex:1;min-height:0}
+.chat-top{display:flex;align-items:center;border:0;padding:0 0 10px}.chat-title{font-size:12px;color:#999}.export-button{font-size:11px;border-radius:18px}
+#messages{flex:1;min-height:0;max-height:none;overflow-y:auto;padding:8px 2px 18px}
+.message{font-size:14px;line-height:1.75;border-radius:14px;padding:13px 16px}.bot{background:transparent;border:0}.user{background:#303030;border:0;border-radius:18px}
+.input-row{display:flex;align-items:center;gap:8px;margin:10px auto 0;width:min(760px,100%);padding:9px 10px 9px 17px;background:#303030;border:1px solid #494949;border-radius:28px;box-shadow:0 4px 18px #0002}
+.input-row input{flex:1;min-width:0;width:100%;padding:9px 2px;background:transparent!important;border:0!important;outline:none!important;border-radius:0;font-size:14px;color:#eee}
+.input-row input::placeholder{color:#aaa}
+.input-row button{padding:8px 14px;border-radius:22px;font-size:12px;white-space:nowrap}
+#sendButton{background:#f1f1f1;color:#171717;font-weight:650}#sendButton:hover{background:#d6d6d6}
+#generateImageButton{background:transparent;border:1px solid #555;color:#ddd}
+.voice-controls{width:min(760px,100%);margin:9px auto 0;display:flex;gap:7px;justify-content:flex-start}
+.voice-controls button{padding:7px 11px;border-radius:18px;background:transparent;border:1px solid #444;color:#bdbdbd;font-size:11px}
+.voice-status{width:min(760px,100%);margin:5px auto 0;font-size:10px;color:#777}
+.tool-drawer{width:min(760px,100%);margin:7px auto 0;border:1px solid #414141;border-radius:10px;background:#282828;overflow:hidden}
+.tool-drawer>summary,.plans-summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12px;color:#c7c7c7}
+.tool-drawer>summary::-webkit-details-marker,.plans-summary::-webkit-details-marker{display:none}
+.tool-drawer>summary:hover,.plans-summary:hover{background:#333}
+.document-panel,.research-panel{margin:0;padding:13px;background:#282828;border:0;border-top:1px solid #414141;border-radius:0}
+.document-heading,.research-heading{font-size:12px}.document-description,.research-description{font-size:11px}
+.document-actions button,.document-question-row button,.research-question-row button{font-size:11px;padding:8px 10px;border-radius:8px}
+.image-reference-panel{width:min(760px,100%);margin:8px auto 0;padding:10px 12px;background:#282828;border:1px solid #414141;border-radius:10px}
+.image-reference-heading{font-size:11px}.image-reference-help,.image-reference-status{font-size:10px;color:#999}
+.image-reference-label{font-size:11px;padding:7px 10px;border-radius:16px}
+#saveStatus{width:min(760px,100%);margin:10px auto 0;text-align:center;font-size:10px;color:#777}
+.subscription-panel{width:min(760px,calc(100% - 24px));margin:12px auto;background:#262626;border:1px solid #444;border-radius:10px;padding:0;box-shadow:none}
+.plans-summary{padding:10px 13px}.subscription-heading,.subscription-description,.subscription-status,.subscription-refresh,.subscription-plans,.subscription-panel>.notice{margin-left:13px;margin-right:13px}
+.subscription-heading{margin-top:8px}.subscription-plans{grid-template-columns:repeat(3,minmax(0,1fr))}.subscription-card{background:#303030;border-color:#484848}
+footer{display:none}
+@media(max-width:760px){header{padding:0 14px}.app-layout{flex-direction:column}.sidebar{position:relative;top:auto;width:100%;height:auto;max-height:220px;flex-basis:auto;border-bottom:1px solid #383838}.main-content{padding:0 14px 18px;min-height:65vh}.chat-area{min-height:65vh;padding:34px 0 15px}.hero{margin-bottom:20px}.prompt-suggestions{gap:7px}.suggestion{font-size:11px;padding:8px 10px}.input-row{border-radius:20px;flex-wrap:wrap}.input-row input{flex-basis:100%;padding:7px 2px}.input-row button{padding:8px 11px}.subscription-plans{grid-template-columns:1fr}.voice-controls{flex-wrap:wrap}}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -260,7 +318,7 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 </div>
 </header>
 
-<section class="subscription-panel">
+<details class="subscription-panel"><summary class="plans-summary">View AVYRON plans and subscription</summary>
   <div class="subscription-heading">AVYRON Membership Plans</div>
   <p class="subscription-description">
     Choose a membership to access the features and usage allowances offered by your plan.
@@ -293,7 +351,7 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
     </div>
   </div>
   <p class="notice">Secure subscription checkout powered by Paddle. Prices are in USD.</p>
-</section>
+</details>
 
 <div class="app-layout">
 <aside class="sidebar">
@@ -312,8 +370,14 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 <div class="chat-area">
 <div class="hero">
 <div class="orb"></div>
-<h1>Meet <span>AVYRON AI</span></h1>
-<p class="intro">Intelligence Without Boundaries.<br>Ask questions, explore ideas and discover new possibilities.</p>
+<h1>What can I help with?</h1>
+<p class="intro">Ask anything. Explore ideas. Get things done with AVYRON.</p>
+<div class="prompt-suggestions" aria-label="Suggested prompts">
+<button type="button" class="suggestion" data-prompt="Explain a difficult topic in simple English."><span>✦</span> Explain something</button>
+<button type="button" class="suggestion" data-prompt="Help me write a professional email."><span>↗</span> Write an email</button>
+<button type="button" class="suggestion" data-prompt="Help me brainstorm a business idea."><span>◈</span> Brainstorm ideas</button>
+<button type="button" class="suggestion" data-prompt="Help me analyse this information and identify key insights."><span>⌕</span> Analyse information</button>
+</div>
 </div>
 <section class="chat">
 <div class="chat-top">
@@ -322,6 +386,7 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 </div>
 
 <!-- PDF DOCUMENT WORKSPACE -->
+<details class="tool-drawer document-drawer"><summary>＋ Attach and analyse a document</summary>
 <section class="document-panel">
 <div class="document-heading">📄 Document Intelligence</div>
 <p class="document-description">Upload a PDF and let AVYRON summarise it, explain difficult sections, find key points or answer questions about its contents.</p>
@@ -342,8 +407,10 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 </div>
 <div class="document-limit">PDF limit: 10 MB and 60,000 extracted characters. Text-based PDFs only for now; scanned PDFs and image-only pages require OCR, which is not yet supported.</div>
 </section>
+</details>
 
 <!-- LIVE WEB RESEARCH -->
+<details class="tool-drawer research-drawer"><summary>⌕ Search the web</summary>
 <section class="research-panel">
 <div class="research-heading">🌐 Live Web Research</div>
 <p class="research-description">Ask AVYRON about current events, recent developments, technology, business, education and other topics. AVYRON will search the web and provide source links.</p>
@@ -354,6 +421,7 @@ footer{color:#718198;border-top:1px solid rgba(145,160,181,.1);margin-top:24px}
 <p class="research-status" id="researchStatus" aria-live="polite">Sign in to use Live Web Research.</p>
 <div class="research-limit">Research availability depends on your Gemini API plan, billing and Google Search grounding allowance.</div>
 </section>
+</details>
 
 <div id="messages" aria-live="polite"></div>
 <form class="input-row" id="chatForm">
@@ -2199,6 +2267,17 @@ window.addEventListener("pagehide",()=>{
 voiceModeActive=false;
 if(voiceRecorder&&voiceRecorder.state!=="inactive"){try{voiceRecorder.onstop=null;voiceRecorder.stop()}catch(_){}}
 cleanVoiceAudio();
+});
+
+// Homepage prompt suggestions use the existing chat submission flow.
+document.querySelectorAll(".suggestion[data-prompt]").forEach((button)=>{
+  button.addEventListener("click",()=>{
+    const field=document.getElementById("question");
+    const form=document.getElementById("chatForm");
+    if(!field||!form)return;
+    field.value=button.dataset.prompt||"";
+    field.focus();
+  });
 });
 
 /* START AVYRON */
