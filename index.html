@@ -369,6 +369,192 @@ body.sidebar-collapsed header{left:68px}body.sidebar-collapsed .sidebar{width:68
 .document-drawer[open]>summary,.research-drawer[open]>summary,.image-reference-drawer[open]>summary{display:none!important;}
 .document-drawer[open],.research-drawer[open],.image-reference-drawer[open]{display:block!important;}
 @media(max-width:760px){.composer-menu{width:min(360px,calc(100vw - 26px));}}
+
+/* =========================================================
+   AVYRON — clean, light, ChatGPT-inspired application shell
+   Final layout layer: fixes the dark main canvas, crowded
+   sidebar, welcome message duplication and composer spacing.
+   ========================================================= */
+:root{
+  color-scheme:light;
+  --avyron-bg:#ffffff;
+  --avyron-sidebar:#f7f7f8;
+  --avyron-text:#202123;
+  --avyron-muted:#77777d;
+  --avyron-border:#e5e5e5;
+  --avyron-hover:#ededed;
+}
+html,body{height:100%;min-height:100%;background:var(--avyron-bg)!important;color:var(--avyron-text)!important}
+body{overflow:hidden!important;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:0!important}
+header{
+  position:fixed!important;z-index:30!important;top:0!important;left:276px!important;right:0!important;
+  height:58px!important;min-height:58px!important;padding:0 24px!important;
+  display:flex!important;align-items:center!important;background:rgba(255,255,255,.96)!important;
+  border:0!important;border-bottom:1px solid #f0f0f0!important;color:var(--avyron-text)!important;
+  backdrop-filter:blur(12px)
+}
+.logo{font-size:15px!important;letter-spacing:0!important;font-weight:600!important;color:#343434!important}
+.topbar-brand{display:none!important}.topbar-chat-title{display:inline!important}
+.status{display:none!important}.account-label{font-size:12px!important;color:#666!important}
+.account-button{background:#fff!important;color:#333!important;border:1px solid #dedede!important;border-radius:18px!important;padding:8px 13px!important}
+.account-button.secondary{background:#fff!important;color:#444!important;border:1px solid #dedede!important}
+.account-button:hover{background:#f5f5f5!important}
+.app-layout{display:block!important;height:100vh!important;min-height:100vh!important;padding:0!important}
+.sidebar{
+  position:fixed!important;z-index:40!important;left:0!important;top:0!important;bottom:0!important;
+  width:276px!important;height:100vh!important;max-height:100vh!important;overflow-y:auto!important;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  padding:12px 12px 16px!important;background:var(--avyron-sidebar)!important;
+  border:0!important;border-right:1px solid #ececec!important
+}
+.sidebar-brand{height:42px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:0 8px 12px!important;font-size:17px!important;font-weight:700!important;color:#202123!important}
+.brand-mark{display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border-radius:9px!important;background:#202123!important;color:#fff!important}
+.sidebar-collapse{margin-left:auto!important;background:transparent!important;color:#777!important;border:0!important;padding:5px 9px!important;font-size:21px!important}
+.new-chat,.sidebar-nav{
+  width:100%!important;display:flex!important;align-items:center!important;gap:12px!important;
+  text-align:left!important;padding:10px 11px!important;margin:3px 0!important;
+  border:0!important;border-radius:9px!important;background:transparent!important;
+  color:#333!important;font-size:13px!important;font-weight:500!important
+}
+.new-chat:hover,.sidebar-nav:hover,.sidebar-nav.active{background:#ececec!important;color:#171717!important}
+.nav-icon{width:18px!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;font-size:18px!important;color:#555!important}
+.sidebar-primary{display:flex!important;flex-direction:column!important;gap:2px!important;margin:2px 0 12px!important}
+.sidebar-heading{margin:13px 9px 7px!important;color:#777!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important}
+#chatSearch{height:35px!important;padding:7px 10px!important;margin:0 0 7px!important;background:#fff!important;border:1px solid #e3e3e3!important;border-radius:8px!important;color:#333!important;font-size:12px!important}
+#chatList{display:flex!important;flex-direction:column!important;gap:2px!important}
+.chat-item{gap:2px!important}
+.chat-select{padding:8px 10px!important;border-radius:8px!important;color:#444!important;font-size:12px!important}
+.chat-select.active,.chat-select:hover{background:#eaeaea!important;color:#171717!important}
+.rename-chat,.delete-chat{padding:5px 6px!important;color:#888!important}
+.memory-drawer{margin:2px 0 5px!important;border:0!important}
+.memory-drawer>summary{list-style:none!important;cursor:pointer;padding:10px 11px!important;border-radius:8px!important;color:#444!important;font-size:12px!important;font-weight:500!important}
+.memory-drawer>summary::-webkit-details-marker{display:none!important}
+.memory-drawer>summary:before{content:"▸";display:inline-block;width:18px;color:#777;transition:transform .15s}
+.memory-drawer[open]>summary:before{transform:rotate(90deg)}
+.memory-drawer>summary:hover{background:#ececec}
+.memory-summary-count{display:block;padding-left:18px;margin-top:2px;color:#999;font-size:10px;font-weight:400}
+.memory-drawer-content{padding:5px 7px 8px}
+.memory-item{background:#fff!important;border:1px solid #e7e7e7!important}
+.memory-text{color:#555!important;font-size:11px!important}
+.clear-memories{background:transparent!important;border:1px solid #ddd!important;color:#555!important}
+.memory-note{color:#888!important}
+.auto-memory-control{background:#fff!important;border:1px solid #e6e6e6!important}
+.auto-memory-control strong{color:#333!important}.auto-memory-control small{color:#777!important}
+.sidebar-footer{margin-top:auto!important;padding-top:12px!important;border-top:1px solid #e8e8e8!important}
+.subscription-panel{margin:0!important;padding:0!important;background:transparent!important;border:0!important;color:#333!important}
+.plans-summary{padding:10px 11px!important;border-radius:8px!important;color:#555!important;font-size:12px!important}
+.plans-summary:hover{background:#ececec!important}
+.subscription-heading{color:#222!important}.subscription-description,.subscription-status,.subscription-card p,.notice{color:#666!important}
+.subscription-status,.subscription-card{background:#fff!important;border:1px solid #e7e7e7!important}
+.subscription-card h3,.subscription-price{color:#222!important}
+.subscription-card button{background:#222!important;color:#fff!important}
+.sidebar-account-hint{padding:10px 10px 0!important;color:#999!important;font-size:10px!important;line-height:1.5!important}
+.main-content{
+  position:relative!important;margin:0 0 0 276px!important;width:calc(100% - 276px)!important;
+  height:100vh!important;min-height:100vh!important;padding:58px 28px 18px!important;
+  display:flex!important;align-items:stretch!important;justify-content:center!important;
+  overflow:hidden!important;background:#fff!important
+}
+.chat-area{
+  width:min(820px,100%)!important;height:100%!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;padding:0 0 12px!important
+}
+.hero{
+  flex:1 1 auto!important;min-height:220px!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;margin:0!important;text-align:center!important
+}
+.orb{width:42px!important;height:42px!important;margin:0 auto 19px!important;display:grid!important;place-items:center!important;background:#202123!important;box-shadow:none!important;color:#fff!important}
+.orb span{font-size:20px!important;font-weight:700!important;color:#fff!important}
+.hero h1{font-size:28px!important;font-weight:600!important;letter-spacing:-.8px!important;color:#242424!important;margin:0 0 9px!important}
+.intro{color:#777!important;font-size:14px!important;margin:0!important;line-height:1.6!important}
+.prompt-suggestions{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important;margin-top:22px!important}
+.suggestion{padding:9px 13px!important;border:1px solid #e3e3e3!important;background:#fff!important;color:#444!important;border-radius:18px!important;font-size:12px!important}
+.suggestion:hover{background:#f6f6f6!important;border-color:#ccc!important}
+.chat{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.chat-top{height:32px!important;flex:0 0 32px!important;margin:0 0 5px!important;padding:0!important;border:0!important}
+.chat-title{color:#888!important;font-size:12px!important;font-weight:500!important}
+.export-button{padding:6px 9px!important;border:0!important;background:transparent!important;color:#777!important;font-size:11px!important}
+#messages{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;padding:8px 2px 14px!important}
+.message{max-width:88%!important;padding:11px 14px!important;margin:10px 0!important;border-radius:16px!important;font-size:14px!important;line-height:1.65!important}
+.bot{background:#f7f7f8!important;color:#252525!important;border:1px solid #eee!important}
+.user{background:#f1f1f1!important;color:#222!important;margin-left:auto!important;border:0!important}
+.message strong{color:inherit!important}
+.composer-wrap{position:relative!important;flex:0 0 auto!important;width:100%!important;margin-top:8px!important}
+#chatForm{
+  display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;
+  margin:0!important;padding:8px 10px!important;border:1px solid #dedede!important;
+  border-radius:28px!important;background:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.045)!important
+}
+.composer-plus{order:0!important;width:34px!important;height:34px!important;flex:0 0 34px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#f2f2f2!important;color:#333!important;font-size:24px!important;cursor:pointer!important}
+.composer-plus:hover{background:#e8e8e8!important}
+#question{order:1!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;padding:9px 4px!important;border:0!important;outline:0!important;background:transparent!important;color:#222!important;font-size:14px!important;box-shadow:none!important}
+#question::placeholder{color:#999!important}
+#sendButton{order:2!important;width:34px!important;height:34px!important;flex:0 0 34px!important;padding:0!important;border:0!important;border-radius:50%!important;background:#222!important;color:#fff!important;font-size:20px!important;line-height:1!important}
+#sendButton:hover{background:#444!important}
+#generateImageButton{background:transparent!important;color:#444!important}
+.composer-menu{
+  position:absolute!important;z-index:60!important;left:0!important;bottom:calc(100% + 9px)!important;
+  width:min(340px,calc(100vw - 32px))!important;padding:7px!important;
+  background:#fff!important;border:1px solid #e5e5e5!important;border-radius:15px!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.13)!important
+}
+.composer-menu[hidden]{display:none!important}
+.composer-menu-item{width:100%!important;display:flex!important;align-items:center!important;gap:12px!important;padding:10px 11px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#222!important;text-align:left!important}
+.composer-menu-item:hover{background:#f2f2f2!important}
+.menu-item-icon{width:24px!important;flex:0 0 24px!important;text-align:center!important;font-size:17px!important}
+.composer-menu-item strong{display:block!important;font-size:13px!important;font-weight:500!important}
+.composer-menu-item small{display:block!important;margin-top:2px!important;color:#888!important;font-size:11px!important}
+.tool-drawer{flex:0 0 auto!important;margin:4px 0!important}
+.tool-drawer:not([open]){display:none!important}
+.tool-drawer[open]>summary{display:none!important}
+.document-panel,.research-panel,.image-reference-panel{
+  max-height:34vh!important;overflow:auto!important;margin:0!important;padding:12px!important;
+  background:#fff!important;border:1px solid #e6e6e6!important;border-radius:12px!important
+}
+.document-heading,.research-heading,.image-reference-heading{color:#333!important}
+.document-description,.research-description,.document-limit,.research-limit,.image-reference-help{color:#777!important}
+.document-status,.research-status,.image-reference-status{color:#777!important}
+.voice-controls,.voice-status{display:none!important}
+body.voice-active .voice-controls{display:flex!important;align-items:center!important;gap:6px!important;margin:7px 10px 0!important}
+body.voice-active .voice-controls button{padding:6px 10px!important;border:1px solid #e2e2e2!important;border-radius:16px!important;background:#fff!important;color:#555!important;font-size:11px!important}
+body.voice-active .voice-status{display:block!important;width:100%!important;margin:3px 10px 0!important;color:#888!important;font-size:10px!important}
+#saveStatus{margin:5px 10px 0!important;color:#999!important;font-size:10px!important;text-align:center!important}
+footer{display:none!important}
+.modal-backdrop{background:rgba(0,0,0,.35)!important}
+.auth-modal{background:#fff!important;border:1px solid #ddd!important;color:#222!important}
+.auth-modal h2,.auth-modal label{color:#222!important}
+.auth-modal p{color:#666!important}
+.auth-modal input{background:#fff!important;color:#222!important;border:1px solid #ddd!important}
+.chat-area:has(#messages .message) .hero{display:none!important}
+body.sidebar-collapsed header{left:68px!important}
+body.sidebar-collapsed .sidebar{width:68px!important;padding:12px 7px!important}
+body.sidebar-collapsed .sidebar-brand>span:not(.brand-mark),
+body.sidebar-collapsed .sidebar-primary span:not(.nav-icon),
+body.sidebar-collapsed .new-chat span:not(.nav-icon),
+body.sidebar-collapsed .sidebar-heading,
+body.sidebar-collapsed #chatSearch,
+body.sidebar-collapsed #chatList,
+body.sidebar-collapsed .memory-drawer,
+body.sidebar-collapsed .sidebar-footer{display:none!important}
+body.sidebar-collapsed .main-content{margin-left:68px!important;width:calc(100% - 68px)!important}
+body.sidebar-collapsed .sidebar-collapse{margin:0 auto!important;transform:rotate(180deg)}
+@media(max-width:760px){
+  body{overflow:auto!important}
+  header{left:0!important;height:54px!important;min-height:54px!important;padding:0 12px!important}
+  .sidebar{position:fixed!important;left:0!important;top:54px!important;bottom:0!important;width:260px!important;height:calc(100vh - 54px)!important;transform:translateX(-100%);transition:transform .2s ease;box-shadow:8px 0 24px rgba(0,0,0,.08)}
+  body.mobile-sidebar-open .sidebar{transform:translateX(0)}
+  .main-content{margin:0!important;width:100%!important;height:100vh!important;min-height:100vh!important;padding:54px 12px 10px!important}
+  .chat-area{padding-bottom:8px!important}
+  .hero{min-height:230px!important}
+  .hero h1{font-size:25px!important}
+  .prompt-suggestions{gap:6px!important;padding:0 5px}
+  .suggestion{font-size:11px!important;padding:8px 10px!important}
+  .message{max-width:96%!important}
+  #chatForm{gap:5px!important;padding:7px!important}
+  #question{font-size:13px!important}
+  .document-panel,.research-panel,.image-reference-panel{max-height:30vh!important}
+}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -391,14 +577,21 @@ body.sidebar-collapsed header{left:68px}body.sidebar-collapsed .sidebar{width:68
 <div class="app-layout">
 <aside class="sidebar">
 <div class="sidebar-brand"><span class="brand-mark">A</span><span>AVYRON</span><button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button></div>
-<div class="sidebar-primary"><button type="button" class="sidebar-nav" id="imageNav"><span class="nav-icon">▧</span><span>Images</span></button><button type="button" class="sidebar-nav" id="memoryNav"><span class="nav-icon">◫</span><span>Memory</span></button></div>
 <button type="button" class="new-chat" id="newChat"><span class="nav-icon">＋</span><span>New chat</span></button>
-<div class="sidebar-heading">Shared Memory</div>
+<div class="sidebar-primary">
+<button type="button" class="sidebar-nav" id="imageNav"><span class="nav-icon">▧</span><span>Images</span></button>
+<button type="button" class="sidebar-nav" id="memoryNav"><span class="nav-icon">◫</span><span>Memory</span></button>
+</div>
+<details class="memory-drawer" id="memoryDrawer">
+<summary>Shared Memory <span class="memory-summary-count">Manage saved details</span></summary>
+<div class="memory-drawer-content">
 <div id="memoryList"></div>
 <button type="button" class="clear-memories" id="clearMemories">Clear All Memories</button>
 <p class="memory-note" id="memoryNote">Guest memories are saved in this browser. Sign in to sync memories across devices.</p>
 <label class="auto-memory-control" for="autoMemoryToggle"><input type="checkbox" id="autoMemoryToggle" checked> <span><strong>Automatic Memory</strong><small>Save useful, non-sensitive details from our conversations. You can switch this off anytime.</small></span></label>
-<div class="sidebar-heading">Chat History</div>
+</div>
+</details>
+<div class="sidebar-heading">Your chats</div>
 <input type="search" id="chatSearch" class="chat-search" placeholder="Search chats and messages..." autocomplete="off" aria-label="Search conversations">
 <div id="chatList"></div>
 <div class="sidebar-footer"><details class="subscription-panel"><summary class="plans-summary">View AVYRON plans and subscription</summary>
@@ -629,6 +822,7 @@ voiceObjectUrl=null;
 
 function stopVoiceMode(message="Voice mode stopped."){
 voiceModeActive=false;
+document.body.classList.remove("voice-active");
 voiceProcessing=false;
 if(voiceRecorder&&voiceRecorder.state!=="inactive"){
 voiceRecorder.onstop=null;
@@ -653,6 +847,7 @@ voiceStream=await navigator.mediaDevices.getUserMedia({
 audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
 });
 voiceModeActive=true;
+document.body.classList.add("voice-active");
 voiceButton.textContent="🎙️ Voice On";
 voiceButton.classList.add("active");
 stopVoiceButton.disabled=false;
@@ -1533,7 +1728,7 @@ b.addEventListener("click",()=>regenerateLastAnswer(b));actions.appendChild(b);
 
 function renderMessages(){
 const chat=currentChat();messages.innerHTML="";
-if(!chat||!chat.messages.length){addMessage("Hello! I'm AVYRON AI. Welcome! What would you like to explore today?","bot");return}
+if(!chat||!chat.messages.length){return}
 chat.messages.forEach((m,i)=>{
 const el=addMessage(m.text,m.role==="user"?"user":"bot");
 if(m.role==="model"&&m.regenerable&&i===chat.messages.length-1)addRegenerateButton(el);
@@ -2376,8 +2571,14 @@ setResearchStatus("Sign in to use Live Web Research.");
 document.addEventListener("DOMContentLoaded",()=>{
  const collapse=document.getElementById("sidebarCollapse");
  collapse?.addEventListener("click",()=>{if(window.matchMedia("(max-width:760px)").matches){document.body.classList.toggle("mobile-sidebar-open");}else{document.body.classList.toggle("sidebar-collapsed");}});
- document.getElementById("imageNav")?.addEventListener("click",()=>{document.getElementById("question")?.focus();document.getElementById("generateImageButton")?.scrollIntoView({block:"nearest"});});
- document.getElementById("memoryNav")?.addEventListener("click",()=>document.getElementById("memoryList")?.scrollIntoView({behavior:"smooth",block:"start"}));
+ document.getElementById("imageNav")?.addEventListener("click",()=>{
+  const q=document.getElementById("question");
+  if(q){q.placeholder="Describe the image you want AVYRON to create...";q.focus();}
+});
+ document.getElementById("memoryNav")?.addEventListener("click",()=>{
+  const drawer=document.getElementById("memoryDrawer");
+  if(drawer){drawer.open=!drawer.open;if(drawer.open)drawer.scrollIntoView({behavior:"smooth",block:"nearest"});}
+});
  const plus=document.getElementById("composerTools");
  const menu=document.getElementById("composerMenu");
  const closeMenu=()=>{if(menu)menu.hidden=true;if(plus)plus.setAttribute("aria-expanded","false");};
