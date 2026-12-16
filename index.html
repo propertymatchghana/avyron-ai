@@ -555,6 +555,39 @@ body.sidebar-collapsed .sidebar-collapse{margin:0 auto!important;transform:rotat
   .document-panel,.research-panel,.image-reference-panel{max-height:30vh!important}
 }
 
+
+/* Upgrade plans modal and dismissible web-search tool */
+.plans-summary#openPlans{
+  display:flex!important;width:100%!important;align-items:center!important;gap:10px!important;
+  padding:11px 12px!important;border:0!important;border-radius:9px!important;
+  background:transparent!important;color:#333!important;text-align:left!important;
+  font-size:13px!important;font-weight:600!important;cursor:pointer!important
+}
+.plans-summary#openPlans:hover{background:#ececec!important}
+.plans-modal[hidden]{display:none!important}
+.plans-modal{position:fixed!important;inset:0!important;z-index:200!important;display:grid!important;place-items:center!important;padding:20px!important}
+.plans-backdrop{position:absolute!important;inset:0!important;background:rgba(15,18,24,.48)!important;backdrop-filter:blur(3px)!important}
+.plans-dialog{position:relative!important;z-index:1!important;width:min(900px,96vw)!important;max-height:min(88vh,850px)!important;overflow:auto!important;padding:26px!important;border:1px solid #e5e5e5!important;border-radius:20px!important;background:#fff!important;color:#202123!important;box-shadow:0 24px 80px rgba(0,0,0,.24)!important}
+.plans-close{position:sticky!important;top:0!important;float:right!important;z-index:2!important;width:34px!important;height:34px!important;margin:-12px -12px 0 0!important;border:0!important;border-radius:50%!important;background:#f1f1f1!important;color:#333!important;font-size:23px!important;line-height:1!important;cursor:pointer!important}
+.plans-dialog .subscription-panel{display:block!important;width:100%!important;margin:0!important;padding:8px!important;background:#fff!important;border:0!important}
+.plans-dialog .subscription-heading{font-size:24px!important;color:#202123!important}
+.plans-dialog .subscription-description{font-size:13px!important;color:#666!important}
+.plans-dialog .subscription-status{background:#f6f6f6!important;color:#555!important;border:1px solid #eee!important}
+.plans-dialog .subscription-card{background:#fff!important;border:1px solid #e3e3e3!important;border-radius:14px!important}
+.plans-dialog .subscription-card h3,.plans-dialog .subscription-price{color:#202123!important}
+.plans-dialog .subscription-card p,.plans-dialog .notice{color:#666!important}
+.plans-dialog .subscription-card button{background:#202123!important;color:#fff!important;border-radius:20px!important}
+.research-panel-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:7px!important}
+.research-panel-top .research-heading{margin:0!important}
+.tool-close{width:28px!important;height:28px!important;flex:0 0 28px!important;border:0!important;border-radius:50%!important;background:#f1f1f1!important;color:#555!important;font-size:20px!important;line-height:1!important;cursor:pointer!important}
+.tool-close:hover{background:#e5e5e5!important}
+body.modal-open{overflow:hidden!important}
+@media(max-width:650px){
+ .plans-modal{padding:10px!important}
+ .plans-dialog{width:100%!important;max-height:92vh!important;padding:18px!important;border-radius:16px!important}
+ .plans-dialog .subscription-plans{grid-template-columns:1fr!important}
+}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -594,7 +627,14 @@ body.sidebar-collapsed .sidebar-collapse{margin:0 auto!important;transform:rotat
 <div class="sidebar-heading">Your chats</div>
 <input type="search" id="chatSearch" class="chat-search" placeholder="Search chats and messages..." autocomplete="off" aria-label="Search conversations">
 <div id="chatList"></div>
-<div class="sidebar-footer"><details class="subscription-panel"><summary class="plans-summary">View AVYRON plans and subscription</summary>
+<div class="sidebar-footer"><button type="button" class="plans-summary" id="openPlans">↗ Upgrade AVYRON</button>
+<div class="sidebar-account-hint">Your chats and memories stay available in your account.</div></div>
+<div class="plans-modal" id="plansModal" hidden>
+  <div class="plans-backdrop" id="plansBackdrop"></div>
+  <section class="plans-dialog" role="dialog" aria-modal="true" aria-labelledby="plansTitle">
+    <button type="button" class="plans-close" id="closePlans" aria-label="Close plans">×</button>
+    <div id="plansModalContent">
+    <div class="subscription-panel">
   <div class="subscription-heading">AVYRON Membership Plans</div>
   <p class="subscription-description">
     Choose a membership to access the features and usage allowances offered by your plan.
@@ -627,7 +667,9 @@ body.sidebar-collapsed .sidebar-collapse{margin:0 auto!important;transform:rotat
     </div>
   </div>
   <p class="notice">Secure subscription checkout powered by Paddle. Prices are in USD.</p>
-</details><div class="sidebar-account-hint">Your chats and memories stay available in your account.</div></div>
+    </div>
+  </section>
+</div>
 </aside>
 
 <main class="main-content">
@@ -676,7 +718,7 @@ body.sidebar-collapsed .sidebar-collapse{margin:0 auto!important;transform:rotat
 <!-- LIVE WEB RESEARCH -->
 <details class="tool-drawer research-drawer"><summary>⌕ Search the web</summary>
 <section class="research-panel">
-<div class="research-heading">🌐 Live Web Research</div>
+<div class="research-panel-top"><div class="research-heading">🌐 Live Web Search</div><button type="button" class="tool-close" id="closeResearch" aria-label="Close web search">×</button></div>
 <p class="research-description">Ask AVYRON about current events, recent developments, technology, business, education and other topics. AVYRON will search the web and provide source links.</p>
 <div class="research-question-row">
 <input id="researchQuestion" type="text" maxlength="4000" placeholder="What would you like AVYRON to research?" autocomplete="off">
@@ -1393,6 +1435,8 @@ return String(value||"Research source")
 }
 
 async function runWebResearch(){
+const researchDrawer=document.querySelector(".research-drawer");
+if(researchDrawer)researchDrawer.open=false;
 if(!authToken||!currentUser){
 setResearchStatus("Please sign in before using Live Web Research.","error");
 openAuth("login");
@@ -2586,9 +2630,25 @@ document.addEventListener("DOMContentLoaded",()=>{
  menu?.addEventListener("click",event=>event.stopPropagation());
  document.addEventListener("click",event=>{if(menu&&!menu.hidden&&!menu.contains(event.target)&&event.target!==plus)closeMenu();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&menu&&!menu.hidden){closeMenu();plus?.focus();}});
+ const plansModal=document.getElementById("plansModal");
+ const openPlans=document.getElementById("openPlans");
+ const closePlans=()=>{if(plansModal)plansModal.hidden=true;document.body.classList.remove("modal-open");};
+ openPlans?.addEventListener("click",()=>{if(plansModal){plansModal.hidden=false;document.body.classList.add("modal-open");document.getElementById("closePlans")?.focus();}});
+ document.getElementById("closePlans")?.addEventListener("click",closePlans);
+ document.getElementById("plansBackdrop")?.addEventListener("click",closePlans);
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&plansModal&&!plansModal.hidden)closePlans();});
+ document.getElementById("closeResearch")?.addEventListener("click",()=>{const d=document.querySelector(".research-drawer");if(d)d.open=false;});
+ document.getElementById("question")?.addEventListener("focus",()=>{const d=document.querySelector(".research-drawer");if(d&&d.open)d.open=false;});
  document.getElementById("menuUploadPdf")?.addEventListener("click",()=>{closeMenu();document.getElementById("pdfFile")?.click();});
  document.getElementById("menuAddPhotos")?.addEventListener("click",()=>{closeMenu();document.querySelector(".image-reference-drawer")?.setAttribute("open","");document.getElementById("imageReferenceInput")?.click();});
- document.getElementById("menuWebSearch")?.addEventListener("click",()=>{closeMenu();const d=document.querySelector(".research-drawer");if(d)d.open=true;document.getElementById("researchQuestion")?.focus();});
+ document.getElementById("menuWebSearch")?.addEventListener("click",()=>{
+  closeMenu();
+  const d=document.querySelector(".research-drawer");
+  if(!d)return;
+  const wasOpen=d.open;
+  d.open=!wasOpen;
+  if(!wasOpen)document.getElementById("researchQuestion")?.focus();
+});
  document.getElementById("generateImageButton")?.addEventListener("click",()=>{closeMenu();document.getElementById("question")?.setAttribute("placeholder","Describe the image you want AVYRON to create...");});
  document.getElementById("menuVoice")?.addEventListener("click",()=>{closeMenu();document.getElementById("voiceButton")?.click();});
 });
