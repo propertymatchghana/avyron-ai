@@ -301,15 +301,63 @@ header{height:58px;min-height:58px;padding:0 22px;background:var(--home-bg);bord
 footer{display:none}
 @media(max-width:760px){header{padding:0 14px}.app-layout{flex-direction:column}.sidebar{position:relative;top:auto;width:100%;height:auto;max-height:220px;flex-basis:auto;border-bottom:1px solid #383838}.main-content{padding:0 14px 18px;min-height:65vh}.chat-area{min-height:65vh;padding:34px 0 15px}.hero{margin-bottom:20px}.prompt-suggestions{gap:7px}.suggestion{font-size:11px;padding:8px 10px}.input-row{border-radius:20px;flex-wrap:wrap}.input-row input{flex-basis:100%;padding:7px 2px}.input-row button{padding:8px 11px}.subscription-plans{grid-template-columns:1fr}.voice-controls{flex-wrap:wrap}}
 
+
+/* TRUE CHATGPT-INSPIRED APP SHELL — structural layout overrides */
+:root{color-scheme:light;--app-bg:#fff;--sidebar-bg:#f7f7f8;--line:#e5e5e5;--ink:#202123;--muted:#6b6b70;--soft:#f1f1f1;--blue:#2563eb}
+html,body{height:100%;min-height:100%;background:var(--app-bg)!important;color:var(--ink)!important;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:0!important}
+body{overflow:hidden}
+header{position:fixed;z-index:30;top:0;left:276px;right:0;height:58px;min-height:58px;padding:0 24px;background:rgba(255,255,255,.96)!important;border:0!important;border-bottom:1px solid #f0f0f0!important;backdrop-filter:blur(12px);color:var(--ink)}
+.logo{font-size:15px!important;letter-spacing:0!important;font-weight:600!important;color:#343434}.logo span{color:inherit!important}.topbar-brand{display:none}.topbar-chat-title{display:inline!important;font-size:15px;font-weight:600}
+.header-right{gap:14px}.status{display:none}.account-label{color:#666!important;font-size:12px}.account-button,button{font-weight:500!important;box-shadow:none!important;transform:none!important}
+.account-button{background:#fff!important;color:#333!important;border:1px solid #dedede!important;border-radius:18px!important;padding:8px 13px!important}.account-button:hover{background:#f6f6f6!important}
+.app-layout{height:100vh;min-height:100vh;padding-top:0;display:block!important}
+.sidebar{position:fixed!important;z-index:40;left:0;top:0;bottom:0;width:276px!important;max-height:100vh!important;height:100vh;overflow-y:auto!important;padding:12px 12px 16px!important;background:var(--sidebar-bg)!important;border:0!important;border-right:1px solid #ececec!important;display:flex;flex-direction:column;gap:0}
+.sidebar-brand{height:42px;display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:17px;font-weight:700;letter-spacing:-.4px;color:#202123}
+.brand-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#202123;color:white;font-size:15px;font-weight:700}
+.sidebar-collapse{margin-left:auto;background:transparent!important;color:#777!important;border:0!important;padding:5px 9px!important;font-size:21px!important}
+.sidebar-primary{display:flex;flex-direction:column;gap:3px;margin:8px 0 16px}
+.sidebar-nav,.new-chat{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 11px!important;border-radius:9px!important;background:transparent!important;border:0!important;color:#333!important;font-size:13px!important;font-weight:500!important}
+.sidebar-nav:hover,.new-chat:hover,.sidebar-nav.active{background:#ececec!important;color:#171717!important}
+.nav-icon{width:18px;display:inline-flex;justify-content:center;align-items:center;font-size:18px;color:#555;line-height:1}
+.new-chat{margin:0 0 12px!important}
+.sidebar-heading{margin:15px 9px 7px!important;color:#777!important;font-size:11px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important}
+#chatSearch{height:34px;padding:7px 10px!important;margin:0 0 7px!important;background:#fff!important;border:1px solid #e3e3e3!important;border-radius:8px!important;color:#333!important;font-size:12px!important}
+#chatList{gap:2px!important}.chat-item{gap:2px!important}.chat-select{padding:8px 10px!important;border-radius:8px!important;color:#444!important;font-size:12px!important}.chat-select.active,.chat-select:hover{background:#eaeaea!important;color:#171717!important}
+.rename-chat,.delete-chat{padding:5px 6px!important;color:#888!important}.memory-item{background:transparent!important;border:1px solid #e7e7e7!important;padding:8px!important}.memory-text{color:#555!important;font-size:11px!important}.clear-memories{background:transparent!important;border:1px solid #ddd!important;color:#555!important}.memory-note,.auto-memory-control{font-size:11px!important}.auto-memory-control{background:#fff!important;border:1px solid #e6e6e6!important}.auto-memory-control strong{color:#333!important}.auto-memory-control small{color:#777!important}
+.sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid #e8e8e8}.subscription-panel{margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;color:#333!important}.plans-summary{cursor:pointer;list-style:none;padding:9px 10px;border-radius:8px;font-size:12px;color:#555}.plans-summary:hover{background:#ececec}.plans-summary::-webkit-details-marker{display:none}.subscription-heading{font-size:14px!important;color:#222!important}.subscription-description,.subscription-status,.subscription-card p,.notice{color:#666!important}.subscription-status,.subscription-card{background:#fff!important;border:1px solid #e7e7e7!important}.subscription-card h3{color:#222!important}.subscription-price{color:#222!important}.subscription-card button{background:#222!important;color:#fff!important;border-radius:8px!important}.sidebar-account-hint{padding:12px 10px 0;color:#999;font-size:10px;line-height:1.5}
+.main-content{position:relative;margin-left:276px!important;width:calc(100% - 276px)!important;height:100vh!important;min-height:100vh!important;padding:58px 24px 0!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden}
+.chat-area{width:min(820px,100%)!important;height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0 0 18px!important}
+.hero{flex:1 1 auto;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0!important;text-align:center}
+.orb{width:42px!important;height:42px!important;margin:0 auto 20px!important;display:grid;place-items:center;background:#202123!important;box-shadow:none!important;color:white}.orb span{font-size:20px;font-weight:700;color:#fff}
+h1{font-size:28px!important;font-weight:600!important;letter-spacing:-.8px!important;color:#242424!important;margin:0 0 10px!important}.intro{color:#777!important;font-size:14px!important;margin:0!important}
+.prompt-suggestions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:24px}.suggestion{padding:9px 13px!important;border:1px solid #e3e3e3!important;background:#fff!important;color:#444!important;border-radius:18px!important;font-size:12px!important}.suggestion:hover{background:#f6f6f6!important;border-color:#ccc!important}.suggestion span{color:#777}
+.chat{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+.chat-top{height:35px;flex:0 0 35px;margin:0 0 8px!important}.chat-title{color:#777!important;font-size:12px!important;font-weight:500!important}.export-button{padding:6px 9px!important;border:0!important;background:transparent!important;color:#777!important;font-size:11px!important}
+.tool-drawer{flex:0 0 auto;margin:3px 0!important}.tool-drawer>summary{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #e6e6e6;border-radius:18px;background:#fff;color:#555;font-size:11px;cursor:pointer;list-style:none}.tool-drawer>summary::-webkit-details-marker{display:none}.tool-drawer[open]{margin:5px 0!important}.document-panel,.research-panel{background:#fff!important;border:1px solid #e6e6e6!important;border-radius:12px!important;padding:12px!important}.document-heading,.research-heading{color:#333!important}.document-description,.research-description,.document-limit,.research-limit{color:#777!important}
+#messages{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto!important;padding:8px 2px 14px}.message{max-width:88%;padding:11px 14px!important;margin:10px 0!important;border-radius:16px!important;font-size:14px!important;line-height:1.65!important}.bot{background:#f7f7f8!important;color:#252525!important;border:1px solid #eee}.user{background:#f1f1f1!important;color:#222!important;margin-left:auto!important}
+#chatForm{flex:0 0 auto;display:flex;align-items:center;gap:9px;margin:10px 0 0!important;padding:9px 10px!important;border:1px solid #dedede!important;border-radius:28px!important;background:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.04)!important}
+#question{flex:1 1 auto;width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#222!important;padding:9px 4px!important;font-size:14px!important;box-shadow:none!important}#question::placeholder{color:#999}
+#sendButton{width:34px;height:34px;flex:0 0 34px;padding:0!important;border:0!important;border-radius:50%!important;background:#222!important;color:#fff!important;font-size:20px!important;line-height:1!important}#sendButton:hover{background:#444!important}
+#generateImageButton{padding:8px 12px!important;border:0!important;border-radius:18px!important;background:transparent!important;color:#666!important;font-size:11px!important}#generateImageButton:hover{background:#f1f1f1!important}
+.composer-plus{width:32px;height:32px;flex:0 0 32px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#555!important;font-size:23px!important}.composer-plus:hover{background:#f1f1f1!important}
+.voice-controls{display:flex;align-items:center;gap:6px;margin:7px 10px 0!important}.voice-controls button{padding:5px 9px!important;border:0!important;border-radius:14px!important;background:transparent!important;color:#777!important;font-size:10px!important}.voice-controls button:hover{background:#f3f3f3!important}.voice-status{margin:2px 10px 0!important;min-height:14px!important;color:#999!important;font-size:10px!important}.image-reference-panel{display:none!important}.image-reference-drawer[open] .image-reference-panel{display:block!important}
+.notice#saveStatus{margin:5px 10px 0!important;color:#999!important;font-size:10px!important;text-align:left!important}
+footer{display:none!important}.modal-backdrop{background:rgba(0,0,0,.35)!important}.auth-modal{background:#fff!important;border:1px solid #ddd!important;color:#222!important;border-radius:16px!important}.auth-modal h2,.auth-modal label{color:#222!important}.auth-modal p{color:#666!important}.auth-modal input{background:#fff!important;color:#222!important;border:1px solid #ddd!important}
+/* Hide the welcome panel once a conversation has messages. */
+.chat-area:has(#messages .message) .hero{display:none}
+/* Sidebar collapse behaves like the compact ChatGPT rail. */
+body.sidebar-collapsed header{left:68px}body.sidebar-collapsed .sidebar{width:68px!important;padding:12px 7px!important}body.sidebar-collapsed .sidebar-brand>span:not(.brand-mark),body.sidebar-collapsed .sidebar-primary span:not(.nav-icon),body.sidebar-collapsed .new-chat span:not(.nav-icon),body.sidebar-collapsed .sidebar-heading,body.sidebar-collapsed #chatSearch,body.sidebar-collapsed #chatList,body.sidebar-collapsed #memoryList,body.sidebar-collapsed .clear-memories,body.sidebar-collapsed .memory-note,body.sidebar-collapsed .auto-memory-control,body.sidebar-collapsed .sidebar-footer{display:none!important}body.sidebar-collapsed .main-content{margin-left:68px!important;width:calc(100% - 68px)!important}body.sidebar-collapsed .sidebar-collapse{margin:0 auto;transform:rotate(180deg)}
+@media(max-width:760px){body{overflow:auto}header{left:0!important;height:54px;min-height:54px;padding:0 12px}.app-layout{height:auto;min-height:100vh}.sidebar{position:fixed!important;left:0;top:54px;bottom:0;width:260px!important;height:calc(100vh - 54px)!important;transform:translateX(-100%);transition:transform .2s ease;box-shadow:8px 0 24px rgba(0,0,0,.08)}body.mobile-sidebar-open .sidebar{transform:translateX(0)}.main-content{margin:0!important;width:100%!important;height:100vh!important;min-height:100vh!important;padding:54px 12px 0!important}.chat-area{padding-bottom:10px!important}.hero{min-height:260px}.chat{min-height:0}.message{max-width:95%}#chatForm{gap:5px;padding:7px!important}.prompt-suggestions{padding:0 8px}.suggestion{font-size:11px!important}.voice-controls{margin-left:6px!important}.subscription-plans{grid-template-columns:1fr!important}}
+
 </style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 </head>
 <body>
 <header>
-<div class="logo">AVYRON<span> AI</span></div>
+<div class="logo"><span class="topbar-chat-title">New chat</span><span class="topbar-brand">AVYRON AI</span></div>
 <div class="header-right">
-<div class="status">● Your AI journey starts here</div>
+<div class="status">Intelligence Without Boundaries</div>
 <div class="account-area">
 <span class="account-label" id="accountLabel">Guest mode</span>
 <button type="button" class="account-button" id="accountButton">Sign in</button>
@@ -318,7 +366,22 @@ footer{display:none}
 </div>
 </header>
 
-<details class="subscription-panel"><summary class="plans-summary">View AVYRON plans and subscription</summary>
+
+
+<div class="app-layout">
+<aside class="sidebar">
+<div class="sidebar-brand"><span class="brand-mark">A</span><span>AVYRON</span><button type="button" class="sidebar-collapse" id="sidebarCollapse" aria-label="Collapse sidebar" title="Collapse sidebar">‹</button></div>
+<div class="sidebar-primary"><button type="button" class="sidebar-nav" id="imageNav"><span class="nav-icon">▧</span><span>Images</span></button><button type="button" class="sidebar-nav" id="memoryNav"><span class="nav-icon">◫</span><span>Memory</span></button></div>
+<button type="button" class="new-chat" id="newChat"><span class="nav-icon">＋</span><span>New chat</span></button>
+<div class="sidebar-heading">Shared Memory</div>
+<div id="memoryList"></div>
+<button type="button" class="clear-memories" id="clearMemories">Clear All Memories</button>
+<p class="memory-note" id="memoryNote">Guest memories are saved in this browser. Sign in to sync memories across devices.</p>
+<label class="auto-memory-control" for="autoMemoryToggle"><input type="checkbox" id="autoMemoryToggle" checked> <span><strong>Automatic Memory</strong><small>Save useful, non-sensitive details from our conversations. You can switch this off anytime.</small></span></label>
+<div class="sidebar-heading">Chat History</div>
+<input type="search" id="chatSearch" class="chat-search" placeholder="Search chats and messages..." autocomplete="off" aria-label="Search conversations">
+<div id="chatList"></div>
+<div class="sidebar-footer"><details class="subscription-panel"><summary class="plans-summary">View AVYRON plans and subscription</summary>
   <div class="subscription-heading">AVYRON Membership Plans</div>
   <p class="subscription-description">
     Choose a membership to access the features and usage allowances offered by your plan.
@@ -351,25 +414,13 @@ footer{display:none}
     </div>
   </div>
   <p class="notice">Secure subscription checkout powered by Paddle. Prices are in USD.</p>
-</details>
-
-<div class="app-layout">
-<aside class="sidebar">
-<button type="button" class="new-chat" id="newChat">+ New Chat</button>
-<div class="sidebar-heading">Shared Memory</div>
-<div id="memoryList"></div>
-<button type="button" class="clear-memories" id="clearMemories">Clear All Memories</button>
-<p class="memory-note" id="memoryNote">Guest memories are saved in this browser. Sign in to sync memories across devices.</p>
-<label class="auto-memory-control" for="autoMemoryToggle"><input type="checkbox" id="autoMemoryToggle" checked> <span><strong>Automatic Memory</strong><small>Save useful, non-sensitive details from our conversations. You can switch this off anytime.</small></span></label>
-<div class="sidebar-heading">Chat History</div>
-<input type="search" id="chatSearch" class="chat-search" placeholder="Search chats and messages..." autocomplete="off" aria-label="Search conversations">
-<div id="chatList"></div>
+</details><div class="sidebar-account-hint">Your chats and memories stay available in your account.</div></div>
 </aside>
 
 <main class="main-content">
 <div class="chat-area">
 <div class="hero">
-<div class="orb"></div>
+<div class="orb"><span>A</span></div>
 <h1>What can I help with?</h1>
 <p class="intro">Ask anything. Explore ideas. Get things done with AVYRON.</p>
 <div class="prompt-suggestions" aria-label="Suggested prompts">
@@ -426,15 +477,16 @@ footer{display:none}
 <div id="messages" aria-live="polite"></div>
 <form class="input-row" id="chatForm">
 <input id="question" type="text" placeholder="Ask AVYRON anything..." autocomplete="off" maxlength="40000" required>
-<button type="submit" id="sendButton">Send</button>
-<button type="button" id="generateImageButton">🎨 Generate Image</button>
+<button type="button" class="composer-plus" id="composerTools" aria-label="Open tools" title="Tools">＋</button>
+<button type="button" id="generateImageButton" title="Generate an image">Image</button>
+<button type="submit" id="sendButton" aria-label="Send message" title="Send">↑</button>
 </form>
 <div class="voice-controls" aria-label="Voice conversation controls">
 <button type="button" id="voiceButton">🎙️ Start Voice</button>
 <button type="button" id="stopVoiceButton" disabled>⏹ Stop Voice</button>
 </div>
 <p class="voice-status" id="voiceStatus" aria-live="polite">Voice mode is off. Start Voice to speak with AVYRON using AI-powered speech recognition and spoken replies.</p>
-<section class="image-reference-panel" aria-label="Image reference uploads">
+<details class="tool-drawer image-reference-drawer"><summary>＋ Reference photos</summary><section class="image-reference-panel" aria-label="Image reference uploads">
 <div class="image-reference-heading">🖼️ Reference Photos (Optional)</div>
 <p class="image-reference-help">Add up to 4 photos to guide the generated image, such as a person, object, style or scene. Images are resized before upload.</p>
 <div class="image-reference-actions">
@@ -444,7 +496,7 @@ footer{display:none}
 </div>
 <div class="image-reference-list" id="imageReferenceList"></div>
 <p class="image-reference-status" id="imageReferenceStatus" aria-live="polite">No reference photos selected. You can generate images with text alone.</p>
-</section>
+</section></details>
 <p class="notice" id="saveStatus">Powered by AVYRON AI • Guest chats are saved in this browser</p>
 </section>
 </div>
@@ -2291,6 +2343,15 @@ restoreSession();
 clearActiveDocument();
 setResearchStatus("Sign in to use Live Web Research.");
 
+</script>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const collapse=document.getElementById("sidebarCollapse");
+ collapse?.addEventListener("click",()=>{if(window.matchMedia("(max-width:760px)").matches){document.body.classList.toggle("mobile-sidebar-open");}else{document.body.classList.toggle("sidebar-collapsed");}});
+ document.getElementById("imageNav")?.addEventListener("click",()=>{document.getElementById("question")?.focus();document.getElementById("generateImageButton")?.scrollIntoView({block:"nearest"});});
+ document.getElementById("memoryNav")?.addEventListener("click",()=>document.getElementById("memoryList")?.scrollIntoView({behavior:"smooth",block:"start"}));
+ document.getElementById("composerTools")?.addEventListener("click",()=>{const d=document.querySelector(".document-drawer");const r=document.querySelector(".research-drawer");if(d)d.open=!d.open;if(!d&&r)r.open=!r.open;});
+});
 </script>
 </body>
 </html>
